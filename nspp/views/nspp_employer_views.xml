@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_employer_list" model="ir.ui.view">
+        <field name="name">nspp.employer.list</field>
+        <field name="model">nspp.employer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="company_name"/>
+                <field name="category"/>
+                <field name="field_of_business"/>
+                <field name="positions_offered"/>
+                <field name="is_validated"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nspp_employer_form" model="ir.ui.view">
+        <field name="name">nspp.employer.form</field>
+        <field name="model">nspp.employer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Validate Profile" type="object" name="action_validate"
+                            invisible="is_validated" groups="nspp.group_nspp_noric"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title"><h1><field name="company_name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="address"/>
+                            <field name="user_id" groups="nspp.group_nspp_noric"/>
+                            <field name="is_validated" groups="nspp.group_nspp_noric"/>
+                        </group>
+                        <group>
+                            <field name="category"/>
+                            <field name="field_of_business"/>
+                            <field name="recruitment_date"/>
+                            <field name="positions_offered"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="introduction"/>
+                        <field name="products"/>
+                        <field name="eligibility_criteria"/>
+                    </group>
+                    <notebook>
+                        <page string="Placement Stats">
+                            <field name="stat_line_ids">
+                                <list editable="bottom">
+                                    <field name="year"/>
+                                    <field name="students_placed"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Selected Students">
+                            <field name="selected_student_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="interview_status"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_nspp_employer" model="ir.actions.act_window">
+        <field name="name">Employers</field>
+        <field name="res_model">nspp.employer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

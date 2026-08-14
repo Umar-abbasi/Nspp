@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_student_list" model="ir.ui.view">
+        <field name="name">nspp.student.list</field>
+        <field name="model">nspp.student</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="nims_code"/>
+                <field name="discipline_id"/>
+                <field name="advisor_id"/>
+                <field name="state"/>
+                <field name="is_validated"/>
+                <field name="interview_status"/>
+                <field name="employer_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_nspp_student_form" model="ir.ui.view">
+        <field name="name">nspp.student.form</field>
+        <field name="model">nspp.student</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Validate Profile" type="object" name="action_validate"
+                            invisible="is_validated" groups="nspp.group_nspp_faculty,nspp.group_nspp_noric"/>
+                    <button string="Register for Session" type="action"
+                            name="%(nspp.action_nspp_session_register_wizard)d"
+                            context="{'default_student_id': id}"
+                            groups="nspp.group_nspp_faculty"/>
+                    <button string="Select for Interview" type="action"
+                            name="%(nspp.action_nspp_employer_select_wizard)d"
+                            context="{'default_student_id': id}"
+                            invisible="not is_validated or not (state == 'student' or (state == 'alumni' and employment_status == 'unemployed'))"
+                            groups="nspp.group_nspp_employer"/>
+                    <button string="Comment on Feedback" type="action"
+                            name="%(nspp.action_nspp_dou_comment_wizard)d"
+                            context="{'default_student_id': id}"
+                            invisible="not feedback"
+                            groups="nspp.group_nspp_dou"/>
+                    <button string="Mark as Graduate" type="object" name="action_graduate"
+                            invisible="state != 'student'"
+                            groups="nspp.group_nspp_dou,nspp.group_nspp_noric"/>
+                    <button string="Reset Password" type="object" name="action_reset_password"
+                            invisible="not user_id"
+                            groups="nspp.group_nspp_noric"/>
+                    <field name="state" widget="statusbar" statusbar_visible="student,alumni"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Student Name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="father_name"/>
+                            <field name="cnic"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="address"/>
+                            <field name="dob"/>
+                            <field name="nims_code"/>
+                            <field name="user_id" groups="nspp.group_nspp_noric"/>
+                        </group>
+                        <group>
+                            <field name="discipline_id"/>
+                            <field name="semester"/>
+                            <field name="cgpa"/>
+                            <field name="employment_status"/>
+                            <field name="advisor_id"/>
+                            <field name="is_validated"/>
+                            <field name="validation_note" placeholder="Shown to the student while their profile is pending validation"/>
+                        </group>
+                    </group>
+                    <group string="Employer / Interview" groups="nspp.group_nspp_employer,nspp.group_nspp_dou,nspp.group_nspp_noric,nspp.group_nspp_higher_authority">
+                        <group>
+                            <field name="interview_status"/>
+                            <field name="employer_id"/>
+                        </group>
+                        <group>
+                            <field name="feedback"/>
+                            <field name="dou_comment"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Skills">
+                            <group>
+                                <field name="communication_skills"/>
+                                <field name="time_management"/>
+                                <field name="solution_mindset"/>
+                                <field name="professionalism"/>
+                            </group>
+                        </page>
+                        <page string="Projects">
+                            <field name="project_ids">
+                                <list editable="bottom">
+                                    <field name="title"/>
+                                    <field name="project_start"/>
+                                    <field name="project_end"/>
+                                    <field name="project_result"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Work Experience">
+                            <field name="work_experience_ids">
+                                <list editable="bottom">
+                                    <field name="company_name"/>
+                                    <field name="designation"/>
+                                    <field name="job_start"/>
+                                    <field name="job_end"/>
+                                    <field name="is_current"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Education History">
+                            <field name="education_ids" readonly="1">
+                                <list>
+                                    <field name="institute_id"/>
+                                    <field name="institute_other"/>
+                                    <field name="degree_type_id"/>
+                                    <field name="degree_type_other"/>
+                                    <field name="discipline_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="is_current"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Technical Skills">
+                            <field name="skill_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="level"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Languages">
+                            <field name="language_ids">
+                                <list editable="bottom">
+                                    <field name="language"/>
+                                    <field name="proficiency"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sessions/Workshops">
+                            <field name="session_registration_ids" readonly="1">
+                                <list>
+                                    <field name="session_id"/>
+                                    <field name="faculty_id"/>
+                                    <field name="message"/>
+                                    <field name="feedback"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="CVs">
+                            <field name="cv_ids">
+                                <list editable="bottom">
+                                    <field name="cv_file" filename="cv_filename"/>
+                                    <field name="cv_filename" column_invisible="1"/>
+                                    <field name="discipline_id"/>
+                                    <field name="category_id"/>
+                                    <field name="subcategory_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nspp_student" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">nspp.student</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

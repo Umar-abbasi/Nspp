@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_nspp_project">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: Arial, sans-serif; color: #222; padding: 10px 20px;">
+                    <style>
+                        .nspp-proj-report h1 { font-size: 22px; margin-bottom: 2px; }
+                        .nspp-proj-report .subtitle { font-size: 12px; color: #666; margin-bottom: 14px; }
+                        .nspp-proj-report h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid #999; margin-top: 16px; margin-bottom: 6px; padding-bottom: 3px; }
+                        .nspp-proj-report .banner { max-width: 100%; max-height: 220px; margin-bottom: 10px; }
+                        .nspp-proj-report table { width: 100%; font-size: 11px; border-collapse: collapse; }
+                        .nspp-proj-report td { padding: 2px 6px; vertical-align: top; }
+                    </style>
+                    <div class="nspp-proj-report">
+                        <img t-if="o.banner_image" t-att-src="image_data_uri(o.banner_image)" class="banner"/>
+                        <h1 t-esc="o.title"/>
+                        <div class="subtitle">
+                            <t t-esc="dict([('fyp','Final Year Project'),('semester','Semester Project'),('personal','Personal Project')]).get(o.project_type)"/>
+                            <span t-if="o.tools_used"> · <t t-esc="o.tools_used"/></span>
+                        </div>
+
+                        <h2>Team</h2>
+                        <table>
+                            <tr t-foreach="o.student_ids" t-as="member">
+                                <td t-esc="member.name"/>
+                                <td t-esc="member.discipline_id.name or ''"/>
+                                <td t-esc="member.email or ''"/>
+                            </tr>
+                        </table>
+
+                        <h2>Description</h2>
+                        <div t-field="o.description"/>
+
+                        <h2 t-if="o.abstract">Abstract</h2>
+                        <div t-if="o.abstract" t-field="o.abstract"/>
+
+                        <h2 t-if="o.outcomes">Outcomes</h2>
+                        <div t-if="o.outcomes" t-field="o.outcomes"/>
+
+                        <h2 t-if="o.link or o.video_url">Links</h2>
+                        <div t-if="o.link">Project: <t t-esc="o.link"/></div>
+                        <div t-if="o.video_url">Video: <t t-esc="o.video_url"/></div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

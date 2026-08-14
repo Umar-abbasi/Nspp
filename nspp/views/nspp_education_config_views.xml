@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_institute_list" model="ir.ui.view">
+        <field name="name">nspp.institute.list</field>
+        <field name="model">nspp.institute</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nspp_institute" model="ir.actions.act_window">
+        <field name="name">Institutes</field>
+        <field name="res_model">nspp.institute</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_nspp_degree_type_list" model="ir.ui.view">
+        <field name="name">nspp.degree.type.list</field>
+        <field name="model">nspp.degree.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nspp_degree_type" model="ir.actions.act_window">
+        <field name="name">Degree Types</field>
+        <field name="res_model">nspp.degree.type</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

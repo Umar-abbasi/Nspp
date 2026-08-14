@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_notification_list" model="ir.ui.view">
+        <field name="name">nspp.notification.list</field>
+        <field name="model">nspp.notification</field>
+        <field name="arch" type="xml">
+            <list decoration-bf="not is_read">
+                <field name="create_date" string="Received"/>
+                <field name="sender_user_id"/>
+                <field name="message"/>
+                <field name="is_read"/>
+                <button string="Mark Read" type="object" name="action_mark_read" invisible="is_read"/>
+                <button string="Open" type="object" name="action_open_related"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nspp_notification" model="ir.actions.act_window">
+        <field name="name">Notifications</field>
+        <field name="res_model">nspp.notification</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

@@ -1,0 +1,567 @@
+/* ==========================================================================
+   NSPP — backend dashboard (NORIC / DoU / DSL / Higher Authority)
+   Mirrors the frontend design language in nspp_portal.css.
+   ========================================================================== */
+
+// --- Tokens -----------------------------------------------------------------
+$nspp-primary:      #2b4c8c;
+$nspp-primary-dark: #1c3766;
+$nspp-primary-50:   #eef3fb;
+$nspp-primary-100:  #dbe5f6;
+$nspp-primary-200:  #b8caec;
+$nspp-accent:       #d4a92e;
+
+$nspp-ink:       #16203a;
+$nspp-body:      #47536e;
+$nspp-muted:     #7b869e;
+$nspp-line:      #e6eaf3;
+$nspp-line-soft: #eef1f7;
+$nspp-bg:        #f4f6fb;
+$nspp-surface:   #ffffff;
+
+$nspp-shadow-xs: 0 1px 2px rgba(20, 33, 61, .06);
+$nspp-shadow-sm: 0 2px 8px rgba(20, 33, 61, .06), 0 1px 2px rgba(20, 33, 61, .04);
+$nspp-shadow-md: 0 8px 20px rgba(20, 33, 61, .08), 0 2px 6px rgba(20, 33, 61, .04);
+$nspp-shadow-lg: 0 18px 44px rgba(20, 33, 61, .13), 0 4px 12px rgba(20, 33, 61, .06);
+$nspp-ring:      0 0 0 3px rgba(43, 76, 140, .18);
+
+$nspp-radius-sm: 8px;
+$nspp-radius:    12px;
+$nspp-radius-lg: 16px;
+$nspp-pill:      999px;
+
+$nspp-ease: cubic-bezier(.4, 0, .2, 1);
+
+// --- Entrance animations ----------------------------------------------------
+@keyframes nsppFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nsppSpin {
+    to { transform: rotate(360deg); }
+}
+
+// --- Shell ------------------------------------------------------------------
+.nspp-dash {
+    padding: 26px 30px 44px;
+    background: $nspp-bg;
+    min-height: 100%;
+    color: $nspp-body;
+
+    &__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 24px;
+
+        h2 {
+            font-weight: 700;
+            font-size: 25px;
+            color: $nspp-ink;
+            margin: 0;
+            letter-spacing: -.02em;
+
+            i {
+                color: $nspp-accent;
+                margin-right: 9px;
+            }
+        }
+
+        p {
+            margin: 3px 0 0;
+            color: $nspp-muted;
+            font-size: 13.5px;
+        }
+    }
+
+    &__header-text {
+        min-width: 0;
+    }
+
+    &__filters {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        background: $nspp-surface;
+        border: 1px solid $nspp-line-soft;
+        border-radius: $nspp-radius;
+        padding: 8px 10px;
+        box-shadow: $nspp-shadow-xs;
+    }
+
+    &__loading {
+        padding: 72px;
+        text-align: center;
+        color: $nspp-muted;
+        font-size: 15px;
+
+        i {
+            margin-right: 8px;
+            color: $nspp-primary;
+            animation: nsppSpin 1s linear infinite;
+        }
+    }
+
+    &__kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
+
+// --- Filter controls --------------------------------------------------------
+.nspp-filter-input {
+    height: 34px;
+    border: 1px solid $nspp-line;
+    border-radius: $nspp-radius-sm;
+    padding: 0 11px;
+    font-size: 13px;
+    background: $nspp-surface;
+    color: $nspp-ink;
+    transition: border-color .18s $nspp-ease, box-shadow .18s $nspp-ease;
+
+    &:focus {
+        border-color: $nspp-primary;
+        box-shadow: $nspp-ring;
+        outline: none;
+    }
+}
+
+.nspp-filter-sep {
+    font-size: 12px;
+    color: $nspp-muted;
+}
+
+// --- KPI cards --------------------------------------------------------------
+.nspp-kpi {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: $nspp-surface;
+    border: 1px solid $nspp-line-soft;
+    border-radius: $nspp-radius-lg;
+    padding: 18px 17px;
+    box-shadow: $nspp-shadow-sm;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    animation: nsppFadeUp .32s $nspp-ease both;
+    transition: transform .22s $nspp-ease, box-shadow .22s $nspp-ease, border-color .22s $nspp-ease;
+
+    // Accent rail that grows in on hover
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: $nspp-primary-200;
+        transform: scaleY(0);
+        transform-origin: center;
+        transition: transform .22s $nspp-ease;
+    }
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: $nspp-shadow-lg;
+        border-color: $nspp-primary-100;
+
+        &::before { transform: scaleY(1); }
+    }
+
+    &__icon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: $nspp-radius;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        color: #fff;
+        box-shadow: $nspp-shadow-xs;
+    }
+
+    &__body {
+        min-width: 0;
+    }
+
+    &__value {
+        font-size: 25px;
+        font-weight: 700;
+        color: $nspp-ink;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+    }
+
+    &__label {
+        font-size: 12.5px;
+        color: $nspp-muted;
+        margin-top: 3px;
+        font-weight: 500;
+    }
+
+    &--blue   .nspp-kpi__icon { background: linear-gradient(135deg, #4facfe, #00c6ff); }
+    &--purple .nspp-kpi__icon { background: linear-gradient(135deg, #a18cd1, #6c5ce7); }
+    &--teal   .nspp-kpi__icon { background: linear-gradient(135deg, #0ba29e, #14c9a3); }
+    &--orange .nspp-kpi__icon { background: linear-gradient(135deg, #f6a13f, #f97316); }
+    &--green  .nspp-kpi__icon { background: linear-gradient(135deg, #34d399, #10b981); }
+    &--red    .nspp-kpi__icon { background: linear-gradient(135deg, #fb7185, #ef4444); }
+    &--pink   .nspp-kpi__icon { background: linear-gradient(135deg, #f472b6, #ec4899); }
+    &--amber  .nspp-kpi__icon { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+
+    &--blue:hover::before   { background: #4facfe; }
+    &--purple:hover::before { background: #6c5ce7; }
+    &--teal:hover::before   { background: #14c9a3; }
+    &--orange:hover::before { background: #f97316; }
+    &--green:hover::before  { background: #10b981; }
+    &--red:hover::before    { background: #ef4444; }
+    &--pink:hover::before   { background: #ec4899; }
+    &--amber:hover::before  { background: #f59e0b; }
+}
+
+// --- Panels -----------------------------------------------------------------
+.nspp-card {
+    background: $nspp-surface;
+    border: 1px solid $nspp-line-soft;
+    border-radius: $nspp-radius-lg;
+    padding: 22px;
+    box-shadow: $nspp-shadow-sm;
+    animation: nsppFadeUp .38s $nspp-ease both;
+    transition: box-shadow .22s $nspp-ease;
+
+    &:hover { box-shadow: $nspp-shadow-md; }
+
+    &--wide { grid-column: span 2; }
+
+    &__title {
+        font-weight: 700;
+        font-size: 14.5px;
+        color: $nspp-ink;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid $nspp-line-soft;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        letter-spacing: -.01em;
+
+        i { color: $nspp-accent; }
+    }
+}
+
+// --- Horizontal bars --------------------------------------------------------
+.nspp-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    padding-top: 4px;
+}
+
+.nspp-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    &__label {
+        width: 112px;
+        font-size: 13px;
+        font-weight: 500;
+        color: $nspp-body;
+    }
+
+    &__track {
+        flex: 1;
+        height: 12px;
+        border-radius: $nspp-pill;
+        background: $nspp-line-soft;
+        overflow: hidden;
+        box-shadow: inset 0 1px 2px rgba(20, 33, 61, .05);
+    }
+
+    &__fill {
+        height: 100%;
+        border-radius: $nspp-pill;
+        transition: width .6s $nspp-ease;
+
+        &--green { background: linear-gradient(90deg, #34d399, #10b981); }
+        &--blue  { background: linear-gradient(90deg, #4facfe, #4f8cfe); }
+        &--gray  { background: linear-gradient(90deg, #cbd2e0, #9ca3af); }
+    }
+
+    &__value {
+        width: 34px;
+        text-align: right;
+        font-weight: 700;
+        font-size: 13px;
+        color: $nspp-ink;
+    }
+}
+
+// --- Donut ------------------------------------------------------------------
+.nspp-donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    justify-content: center;
+    padding: 12px 0 6px;
+    flex-wrap: wrap;
+}
+
+.nspp-donut {
+    --pct: 0;
+    width: 148px;
+    height: 148px;
+    border-radius: 50%;
+    background: conic-gradient(#10b981 calc(var(--pct) * 1%), #fbbf24 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: $nspp-shadow-sm;
+
+    &__hole {
+        width: 104px;
+        height: 104px;
+        border-radius: 50%;
+        background: $nspp-surface;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 1px 4px rgba(20, 33, 61, .08);
+    }
+
+    &__num {
+        font-size: 23px;
+        font-weight: 700;
+        color: $nspp-ink;
+        letter-spacing: -.02em;
+    }
+
+    &__lbl {
+        font-size: 11px;
+        color: $nspp-muted;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-top: 2px;
+    }
+}
+
+.nspp-donut-legend {
+    font-size: 13px;
+    color: $nspp-body;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    b { color: $nspp-ink; }
+}
+
+.nspp-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 7px;
+
+    &--green { background: #10b981; }
+    &--amber { background: #fbbf24; }
+}
+
+// --- Vertical column charts -------------------------------------------------
+.nspp-cols {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    height: 176px;
+    padding-top: 10px;
+}
+
+.nspp-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+    cursor: pointer;
+
+    &:hover .nspp-col__bar {
+        filter: brightness(1.08);
+        transform: scaleX(1.12);
+    }
+
+    &:hover .nspp-col__label { color: $nspp-primary; }
+
+    &__bar-wrap {
+        flex: 1;
+        display: flex;
+        align-items: flex-end;
+        width: 100%;
+        justify-content: center;
+    }
+
+    &__bar {
+        width: 32px;
+        min-height: 4px;
+        border-radius: 7px 7px 0 0;
+        background: linear-gradient(180deg, #a18cd1, #6c5ce7);
+        box-shadow: $nspp-shadow-xs;
+        transform-origin: bottom center;
+        transition: height .6s $nspp-ease, filter .18s $nspp-ease, transform .18s $nspp-ease;
+
+        &--trend { background: linear-gradient(180deg, #4facfe, #4f8cfe); }
+    }
+
+    &__value {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: $nspp-ink;
+        margin-top: 7px;
+    }
+
+    &__label {
+        font-size: 11px;
+        color: $nspp-muted;
+        margin-top: 3px;
+        text-align: center;
+        max-width: 84px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color .18s $nspp-ease;
+    }
+}
+
+// --- Tables -----------------------------------------------------------------
+.nspp-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    tr {
+        border-bottom: 1px solid $nspp-line-soft;
+        &:last-child { border-bottom: none; }
+    }
+
+    td {
+        padding: 11px 5px;
+        vertical-align: middle;
+    }
+
+    &__main { width: 100%; }
+
+    &__title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: $nspp-ink;
+    }
+
+    &__sub {
+        font-size: 12px;
+        color: $nspp-muted;
+        margin-top: 2px;
+    }
+
+    &__badge {
+        white-space: nowrap;
+        text-align: right;
+    }
+
+    &__clickable {
+        cursor: pointer;
+        transition: background .15s $nspp-ease;
+
+        &:hover {
+            background: $nspp-primary-50;
+        }
+    }
+}
+
+// --- Badges & tags ----------------------------------------------------------
+.nspp-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: $nspp-pill;
+    background: $nspp-line-soft;
+    color: $nspp-body;
+    font-size: 11.5px;
+    font-weight: 600;
+
+    &--green { background: #dcfce7; color: #15803d; }
+    &--amber { background: #fef3c7; color: #b45309; }
+}
+
+.nspp-tag {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: $nspp-pill;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: capitalize;
+    background: $nspp-line-soft;
+    color: $nspp-body;
+
+    &--employed      { background: #dcfce7; color: #15803d; }
+    &--self_employed { background: #dbeafe; color: #1d4ed8; }
+    &--unemployed    { background: #f3f4f6; color: #6b7280; }
+}
+
+.nspp-empty {
+    padding: 34px;
+    text-align: center;
+    color: $nspp-muted;
+    font-size: 13px;
+}
+
+// --- Responsive -------------------------------------------------------------
+@media (max-width: 1200px) {
+    .nspp-dash { padding: 22px 20px 36px; }
+}
+
+@media (max-width: 992px) {
+    .nspp-dash__grid { grid-template-columns: 1fr; }
+    .nspp-card--wide { grid-column: span 1; }
+}
+
+@media (max-width: 576px) {
+    .nspp-dash {
+        padding: 18px 14px 30px;
+
+        &__header h2 { font-size: 21px; }
+        &__filters { width: 100%; }
+    }
+
+    .nspp-cols { gap: 10px; }
+    .nspp-col__bar { width: 24px; }
+    .nspp-bar-row__label { width: 88px; font-size: 12px; }
+}
+
+// --- Motion preferences -----------------------------------------------------
+@media (prefers-reduced-motion: reduce) {
+    .nspp-kpi,
+    .nspp-card,
+    .nspp-col__bar,
+    .nspp-bar-row__fill,
+    .nspp-dash__loading i {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .nspp-kpi:hover,
+    .nspp-col:hover .nspp-col__bar {
+        transform: none !important;
+    }
+}

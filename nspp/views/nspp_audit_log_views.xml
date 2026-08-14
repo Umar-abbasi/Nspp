@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_audit_log_list" model="ir.ui.view">
+        <field name="name">nspp.audit.log.list</field>
+        <field name="model">nspp.audit.log</field>
+        <field name="arch" type="xml">
+            <list default_order="create_date desc" create="false" edit="false" delete="false">
+                <field name="create_date" string="When"/>
+                <field name="user_id" string="By"/>
+                <field name="action"/>
+                <field name="model_name"/>
+                <field name="summary"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nspp_audit_log" model="ir.actions.act_window">
+        <field name="name">Audit Log</field>
+        <field name="res_model">nspp.audit.log</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

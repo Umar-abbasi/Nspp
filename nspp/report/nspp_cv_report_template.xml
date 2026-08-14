@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_nspp_student_cv">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+
+                <!-- ============================== CLASSIC ============================== -->
+                <t t-if="not o.cv_template or o.cv_template == 'classic'">
+                <div class="page nspp-cv-classic">
+                    <style>
+                        .nspp-cv-classic { font-family: 'Times New Roman', Georgia, serif; color: #222; padding: 10px 20px; }
+                        .nspp-cv-classic h1 { font-size: 24px; margin-bottom: 0; border-bottom: 2px solid #222; padding-bottom: 6px; }
+                        .nspp-cv-classic .subtitle { font-size: 13px; color: #444; margin-bottom: 14px; }
+                        .nspp-cv-classic h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #999; margin-top: 18px; margin-bottom: 8px; padding-bottom: 3px; }
+                        .nspp-cv-classic table { width: 100%; border-collapse: collapse; font-size: 12px; }
+                        .nspp-cv-classic td, .nspp-cv-classic th { padding: 3px 6px; text-align: left; vertical-align: top; }
+                        .nspp-cv-classic .contact-row span { margin-right: 14px; }
+                        .nspp-cv-classic .entry { margin-bottom: 8px; }
+                        .nspp-cv-classic .entry-title { font-weight: bold; }
+                        .nspp-cv-classic .entry-sub { font-style: italic; color: #555; }
+                    </style>
+                    <h1 t-esc="o.name"/>
+                    <div class="subtitle">
+                        <t t-esc="o.discipline_id.name or ''"/>
+                        <span t-if="o.semester"> · Semester <t t-esc="o.semester"/></span>
+                    </div>
+                    <div class="contact-row">
+                        <span t-if="o.phone">Phone: <t t-esc="o.phone"/></span>
+                        <span t-if="o.email">Email: <t t-esc="o.email"/></span>
+                        <span t-if="o.address">Address: <t t-esc="o.address"/></span>
+                        <span t-if="o.linkedin_url">LinkedIn: <t t-esc="o.linkedin_url"/></span>
+                        <span t-if="o.github_url">GitHub: <t t-esc="o.github_url"/></span>
+                    </div>
+
+                    <h2>Education</h2>
+                    <div class="entry">
+                        <div class="entry-title" t-esc="o.discipline_id.name or 'Current Program'"/>
+                        <div class="entry-sub">
+                            NUTECH <span t-if="o.semester"> · Semester <t t-esc="o.semester"/></span>
+                            <span t-if="o.cgpa"> · CGPA <t t-esc="'%.2f' % o.cgpa"/></span>
+                        </div>
+                    </div>
+                    <div class="entry" t-foreach="o.education_ids" t-as="edu">
+                        <div class="entry-title" t-esc="edu.degree_type_name()"/>
+                        <div class="entry-sub">
+                            <t t-esc="edu.institute_name()"/>
+                            <span t-if="edu.discipline_id"> · <t t-esc="edu.discipline_id.name"/></span>
+                            · <t t-esc="edu.start_date"/> — <t t-esc="'Present' if edu.is_current else edu.end_date"/>
+                        </div>
+                    </div>
+
+                    <h2 t-if="o.work_experience_ids">Work Experience</h2>
+                    <div class="entry" t-foreach="o.work_experience_ids" t-as="w">
+                        <div class="entry-title" t-esc="w.designation or w.company_name"/>
+                        <div class="entry-sub">
+                            <t t-esc="w.company_name"/> · <t t-esc="w.job_start"/> — <t t-esc="'Present' if w.is_current else w.job_end"/>
+                        </div>
+                        <div t-if="w.description" t-field="w.description"/>
+                    </div>
+
+                    <h2 t-if="o.project_ids">Projects</h2>
+                    <div class="entry" t-foreach="o.project_ids" t-as="p">
+                        <div class="entry-title" t-esc="p.title"/>
+                        <div t-if="p.description" t-field="p.description"/>
+                    </div>
+
+                    <h2>Skills</h2>
+                    <table>
+                        <tr t-if="o.communication_skills"><td>Communication</td><td t-esc="o.communication_skills"/></tr>
+                        <tr t-if="o.time_management"><td>Time Management</td><td t-esc="o.time_management"/></tr>
+                        <tr t-if="o.solution_mindset"><td>Solution Mindset</td><td t-esc="o.solution_mindset"/></tr>
+                        <tr t-if="o.professionalism"><td>Professionalism</td><td t-esc="o.professionalism"/></tr>
+                        <tr t-foreach="o.skill_ids" t-as="sk"><td t-esc="sk.name"/><td t-esc="sk.level"/></tr>
+                    </table>
+
+                    <h2 t-if="o.certificate_ids">Certificates</h2>
+                    <table t-if="o.certificate_ids">
+                        <tr t-foreach="o.certificate_ids" t-as="c">
+                            <td t-esc="c.name"/><td t-esc="c.issuing_organization"/><td t-esc="c.issue_date"/>
+                        </tr>
+                    </table>
+
+                    <h2 t-if="o.language_ids">Languages</h2>
+                    <table t-if="o.language_ids">
+                        <tr t-foreach="o.language_ids" t-as="l">
+                            <td t-esc="l.language"/><td t-esc="l.proficiency"/>
+                        </tr>
+                    </table>
+
+                    <h2 t-if="o.hobbies">Hobbies</h2>
+                    <div t-if="o.hobbies" t-esc="o.hobbies"/>
+                </div>
+                </t>
+
+                <!-- ============================== MODERN ============================== -->
+                <t t-if="o.cv_template == 'modern'">
+                <div class="page nspp-cv-modern">
+                    <style>
+                        .nspp-cv-modern { font-family: Helvetica, Arial, sans-serif; color: #222; }
+                        .nspp-cv-modern .cv-wrap { display: table; width: 100%; table-layout: fixed; }
+                        .nspp-cv-modern .cv-side { display: table-cell; width: 32%; background: #2b4c8c; color: #fff; padding: 20px 16px; vertical-align: top; }
+                        .nspp-cv-modern .cv-main { display: table-cell; width: 68%; padding: 20px; vertical-align: top; }
+                        .nspp-cv-modern .cv-side h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid rgba(255,255,255,0.4); padding-bottom: 4px; margin-top: 18px; }
+                        .nspp-cv-modern .cv-side p, .nspp-cv-modern .cv-side div { font-size: 11px; margin-bottom: 4px; }
+                        .nspp-cv-modern .cv-main h1 { font-size: 22px; color: #2b4c8c; margin-bottom: 2px; }
+                        .nspp-cv-modern .cv-main .subtitle { color: #666; font-size: 12px; margin-bottom: 12px; }
+                        .nspp-cv-modern .cv-main h2 { font-size: 13px; color: #2b4c8c; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #d4a92e; padding-bottom: 3px; margin-top: 16px; }
+                        .nspp-cv-modern .entry { margin-bottom: 8px; font-size: 12px; }
+                        .nspp-cv-modern .entry-title { font-weight: bold; }
+                        .nspp-cv-modern .entry-sub { color: #555; font-size: 11px; }
+                        .nspp-cv-modern .pill { display: inline-block; background: rgba(255,255,255,0.15); border-radius: 10px; padding: 2px 8px; margin: 2px 3px 2px 0; font-size: 10px; }
+                    </style>
+                    <div class="cv-wrap">
+                        <div class="cv-side">
+                            <h1 style="font-size:18px;margin-bottom:2px;" t-esc="o.name"/>
+                            <div t-esc="o.discipline_id.name or ''"/>
+
+                            <h3>Contact</h3>
+                            <div t-if="o.phone"><t t-esc="o.phone"/></div>
+                            <div t-if="o.email"><t t-esc="o.email"/></div>
+                            <div t-if="o.address"><t t-esc="o.address"/></div>
+                            <div t-if="o.linkedin_url"><t t-esc="o.linkedin_url"/></div>
+                            <div t-if="o.github_url"><t t-esc="o.github_url"/></div>
+
+                            <h3>Skills</h3>
+                            <div t-if="o.communication_skills">Communication: <t t-esc="o.communication_skills"/></div>
+                            <div t-if="o.time_management">Time Management: <t t-esc="o.time_management"/></div>
+                            <div t-if="o.solution_mindset">Solution Mindset: <t t-esc="o.solution_mindset"/></div>
+                            <div t-if="o.professionalism">Professionalism: <t t-esc="o.professionalism"/></div>
+                            <div>
+                                <span class="pill" t-foreach="o.skill_ids" t-as="sk" t-esc="sk.name"/>
+                            </div>
+
+                            <h3 t-if="o.language_ids">Languages</h3>
+                            <div t-foreach="o.language_ids" t-as="l">
+                                <t t-esc="l.language"/> (<t t-esc="l.proficiency"/>)
+                            </div>
+
+                            <h3 t-if="o.hobbies">Hobbies</h3>
+                            <div t-if="o.hobbies" t-esc="o.hobbies"/>
+                        </div>
+                        <div class="cv-main">
+                            <h1><t t-esc="o.name"/></h1>
+                            <div class="subtitle">
+                                <span t-if="o.semester">Semester <t t-esc="o.semester"/></span>
+                                <span t-if="o.cgpa"> · CGPA <t t-esc="'%.2f' % o.cgpa"/></span>
+                            </div>
+
+                            <h2>Education</h2>
+                            <div class="entry">
+                                <div class="entry-title" t-esc="o.discipline_id.name or 'Current Program'"/>
+                                <div class="entry-sub">NUTECH</div>
+                            </div>
+                            <div class="entry" t-foreach="o.education_ids" t-as="edu">
+                                <div class="entry-title" t-esc="edu.degree_type_name()"/>
+                                <div class="entry-sub">
+                                    <t t-esc="edu.institute_name()"/> · <t t-esc="edu.start_date"/> — <t t-esc="'Present' if edu.is_current else edu.end_date"/>
+                                </div>
+                            </div>
+
+                            <h2 t-if="o.work_experience_ids">Work Experience</h2>
+                            <div class="entry" t-foreach="o.work_experience_ids" t-as="w">
+                                <div class="entry-title" t-esc="w.designation or w.company_name"/>
+                                <div class="entry-sub">
+                                    <t t-esc="w.company_name"/> · <t t-esc="w.job_start"/> — <t t-esc="'Present' if w.is_current else w.job_end"/>
+                                </div>
+                                <div t-if="w.description" t-field="w.description"/>
+                            </div>
+
+                            <h2 t-if="o.project_ids">Projects</h2>
+                            <div class="entry" t-foreach="o.project_ids" t-as="p">
+                                <div class="entry-title" t-esc="p.title"/>
+                                <div t-if="p.description" t-field="p.description"/>
+                            </div>
+
+                            <h2 t-if="o.certificate_ids">Certificates</h2>
+                            <div class="entry" t-foreach="o.certificate_ids" t-as="c">
+                                <div class="entry-title" t-esc="c.name"/>
+                                <div class="entry-sub"><t t-esc="c.issuing_organization"/> · <t t-esc="c.issue_date"/></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </t>
+
+                <!-- ============================== MINIMAL ============================== -->
+                <t t-if="o.cv_template == 'minimal'">
+                <div class="page nspp-cv-minimal">
+                    <style>
+                        .nspp-cv-minimal { font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; padding: 16px 24px; }
+                        .nspp-cv-minimal h1 { font-size: 26px; font-weight: 300; margin-bottom: 0; letter-spacing: 1px; }
+                        .nspp-cv-minimal .subtitle { color: #999; font-size: 12px; margin-bottom: 4px; }
+                        .nspp-cv-minimal .contact { font-size: 11px; color: #777; margin-bottom: 20px; }
+                        .nspp-cv-minimal .contact span { margin-right: 12px; }
+                        .nspp-cv-minimal h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: #999; margin-top: 20px; margin-bottom: 10px; }
+                        .nspp-cv-minimal .entry { margin-bottom: 10px; padding-left: 0; font-size: 12px; }
+                        .nspp-cv-minimal .entry-title { font-weight: 600; }
+                        .nspp-cv-minimal .entry-sub { color: #999; font-size: 11px; }
+                        .nspp-cv-minimal table { width: 100%; font-size: 12px; border-collapse: collapse; }
+                        .nspp-cv-minimal td { padding: 2px 0; }
+                    </style>
+                    <h1 t-esc="o.name"/>
+                    <div class="subtitle" t-esc="o.discipline_id.name or ''"/>
+                    <div class="contact">
+                        <span t-if="o.phone"><t t-esc="o.phone"/></span>
+                        <span t-if="o.email"><t t-esc="o.email"/></span>
+                        <span t-if="o.address"><t t-esc="o.address"/></span>
+                        <span t-if="o.linkedin_url"><t t-esc="o.linkedin_url"/></span>
+                        <span t-if="o.github_url"><t t-esc="o.github_url"/></span>
+                    </div>
+
+                    <h2>Education</h2>
+                    <div class="entry">
+                        <div class="entry-title" t-esc="o.discipline_id.name or 'Current Program'"/>
+                        <div class="entry-sub">
+                            NUTECH<span t-if="o.semester"> · Semester <t t-esc="o.semester"/></span>
+                            <span t-if="o.cgpa"> · CGPA <t t-esc="'%.2f' % o.cgpa"/></span>
+                        </div>
+                    </div>
+                    <div class="entry" t-foreach="o.education_ids" t-as="edu">
+                        <div class="entry-title" t-esc="edu.degree_type_name()"/>
+                        <div class="entry-sub">
+                            <t t-esc="edu.institute_name()"/> · <t t-esc="edu.start_date"/> — <t t-esc="'Present' if edu.is_current else edu.end_date"/>
+                        </div>
+                    </div>
+
+                    <h2 t-if="o.work_experience_ids">Experience</h2>
+                    <div class="entry" t-foreach="o.work_experience_ids" t-as="w">
+                        <div class="entry-title" t-esc="w.designation or w.company_name"/>
+                        <div class="entry-sub"><t t-esc="w.company_name"/> · <t t-esc="w.job_start"/> — <t t-esc="'Present' if w.is_current else w.job_end"/></div>
+                    </div>
+
+                    <h2 t-if="o.project_ids">Projects</h2>
+                    <div class="entry" t-foreach="o.project_ids" t-as="p">
+                        <div class="entry-title" t-esc="p.title"/>
+                    </div>
+
+                    <h2>Skills</h2>
+                    <table>
+                        <tr t-if="o.communication_skills"><td>Communication</td><td t-esc="o.communication_skills"/></tr>
+                        <tr t-if="o.time_management"><td>Time Management</td><td t-esc="o.time_management"/></tr>
+                        <tr t-if="o.solution_mindset"><td>Solution Mindset</td><td t-esc="o.solution_mindset"/></tr>
+                        <tr t-if="o.professionalism"><td>Professionalism</td><td t-esc="o.professionalism"/></tr>
+                        <tr t-foreach="o.skill_ids" t-as="sk"><td t-esc="sk.name"/><td t-esc="sk.level"/></tr>
+                    </table>
+
+                    <h2 t-if="o.certificate_ids">Certificates</h2>
+                    <table t-if="o.certificate_ids">
+                        <tr t-foreach="o.certificate_ids" t-as="c"><td t-esc="c.name"/><td t-esc="c.issuing_organization"/></tr>
+                    </table>
+
+                    <h2 t-if="o.language_ids">Languages</h2>
+                    <table t-if="o.language_ids">
+                        <tr t-foreach="o.language_ids" t-as="l"><td t-esc="l.language"/><td t-esc="l.proficiency"/></tr>
+                    </table>
+
+                    <h2 t-if="o.hobbies">Hobbies</h2>
+                    <div t-if="o.hobbies" t-esc="o.hobbies"/>
+                </div>
+                </t>
+
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_nspp" model="ir.module.category">
+        <field name="name">NSPP</field>
+        <field name="description">NUTECH Students Placement Portal roles</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="privilege_nspp_role" model="res.groups.privilege">
+        <field name="name">NSPP Role</field>
+        <field name="category_id" ref="module_category_nspp"/>
+    </record>
+
+    <record id="group_nspp_student" model="res.groups">
+        <field name="name">Student</field>
+        <field name="privilege_id" ref="privilege_nspp_role"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_portal')])]"/>
+    </record>
+
+    <record id="group_nspp_alumni" model="res.groups">
+        <field name="name">Alumni</field>
+        <field name="privilege_id" ref="privilege_nspp_role"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_portal')])]"/>
+    </record>
+
+    <record id="group_nspp_employer" model="res.groups">
+        <field name="name">Employer</field>
+        <field name="privilege_id" ref="privilege_nspp_role"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_nspp_faculty" model="res.groups">
+        <field name="name">Faculty</field>
+        <field name="privilege_id" ref="privilege_nspp_role"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_portal')])]"/>
+    </record>
+
+    <record id="group_nspp_dsl" model="res.groups">
+        <field name="name">DSL</field>
+        <field name="privilege_id" ref="privilege_nspp_role"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_nspp_dou" model="res.groups">
+        <field name="name">DoU</field>
+        <field name="privilege_id" ref="privilege_nspp_role"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_nspp_higher_authority" model="res.groups">
+        <field name="name">Higher Authority</field>
+        <field name="privilege_id" ref="privilege_nspp_role"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_nspp_noric" model="res.groups">
+        <field name="name">NORIC (Administrator)</field>
+        <field name="privilege_id" ref="privilege_nspp_role"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('group_nspp_dsl')), (4, ref('group_nspp_dou')), (4, ref('group_nspp_higher_authority'))]"/>
+    </record>
+</odoo>

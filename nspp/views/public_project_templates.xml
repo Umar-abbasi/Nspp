@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Public showcase listing: /projects -->
+    <template id="public_projects_list" name="NSPP Project Showcase">
+        <t t-call="website.layout">
+            <div id="wrap" class="nspp-public">
+
+                <section class="nspp-public-hero">
+                    <div class="container nspp-public-hero__inner">
+                        <span class="nspp-public-hero__eyebrow">NUTECH · NSPP</span>
+                        <h1>Student Project Showcase</h1>
+                        <p>
+                            Final Year Projects, Semester Projects and Personal Projects built by NUTECH students.
+                            Browse freely — no account required.
+                        </p>
+                    </div>
+                </section>
+
+                <div class="container">
+
+                    <div class="nspp-filter-bar">
+                        <form action="/projects" method="get" class="row g-2 align-items-center">
+                            <div class="col-lg-4 col-md-6">
+                                <input type="text" name="search" class="form-control"
+                                       placeholder="Search title, description or tools…" t-att-value="search"/>
+                            </div>
+                            <div class="col-lg-3 col-md-6">
+                                <select name="project_type" class="form-select">
+                                    <option value="">All Project Types</option>
+                                    <option value="fyp" t-att-selected="project_type == 'fyp'">Final Year Project</option>
+                                    <option value="semester" t-att-selected="project_type == 'semester'">Semester Project</option>
+                                    <option value="personal" t-att-selected="project_type == 'personal'">Personal Project</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3 col-md-8">
+                                <select name="discipline_id" class="form-select">
+                                    <option value="">All Disciplines</option>
+                                    <t t-foreach="directory_disciplines" t-as="d">
+                                        <option t-att-value="d.id" t-att-selected="str(d.id) == discipline_id">
+                                            <t t-esc="d.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-4">
+                                <button type="submit" class="btn nspp-btn-primary text-white w-100">
+                                    <i class="fa fa-filter me-1"/>Filter
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div t-if="top_tags" class="nspp-tag-cloud">
+                        <span class="nspp-tag-cloud__label">Popular tools</span>
+                        <t t-foreach="top_tags" t-as="tag">
+                            <a t-attf-href="/projects?tool=#{tag[1]}" class="nspp-tag-chip">
+                                <t t-esc="tag[0]"/>
+                                <span class="nspp-tag-chip__count"><t t-esc="tag[2]"/></span>
+                            </a>
+                        </t>
+                    </div>
+
+                    <div t-if="not projects" class="nspp-empty-state">
+                        <i class="fa fa-folder-open-o"/>
+                        <h5>No projects found</h5>
+                        <p>No published projects match these filters yet — try clearing them.</p>
+                    </div>
+
+                    <div t-if="projects" class="nspp-project-grid">
+                        <a t-foreach="projects" t-as="project" t-key="project.id"
+                           t-attf-href="/projects/#{project.id}" class="nspp-project-card">
+                            <div class="nspp-project-card__media">
+                                <img t-if="project.banner_image" t-att-src="image_data_uri(project.banner_image)"
+                                     t-att-alt="project.title"/>
+                                <div t-else="" class="nspp-project-card__placeholder">
+                                    <i class="fa fa-cube"/>
+                                </div>
+                                <span t-attf-class="nspp-type-badge nspp-type-badge--#{project.project_type}">
+                                    <t t-esc="dict([('fyp','FYP'),('semester','Semester'),('personal','Personal')]).get(project.project_type)"/>
+                                </span>
+                            </div>
+                            <div class="nspp-project-card__body">
+                                <h3 class="nspp-project-card__title" t-esc="project.title"/>
+                                <div class="nspp-project-card__team">
+                                    <i class="fa fa-users"/>
+                                    <span t-esc="', '.join(project.student_ids.mapped('name'))"/>
+                                </div>
+                                <div t-if="project.tools_used" class="nspp-project-card__tools">
+                                    <i class="fa fa-code me-1"/><t t-esc="project.tools_used"/>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="o_portal_pager text-center mt-4" t-if="pager">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Public project detail: /projects/<id> -->
+    <template id="public_project_detail" name="NSPP Project Detail">
+        <t t-call="website.layout">
+            <div id="wrap" class="nspp-public">
+                <div class="container pt-4">
+
+                    <a href="/projects" class="nspp-back-link">
+                        <i class="fa fa-arrow-left"/> Back to Showcase
+                    </a>
+
+                    <div t-if="project.banner_image" class="nspp-project-hero">
+                        <img t-att-src="image_data_uri(project.banner_image)" t-att-alt="project.title"/>
+                    </div>
+
+                    <span t-attf-class="nspp-type-badge nspp-type-badge--#{project.project_type}">
+                        <t t-esc="dict([('fyp','Final Year Project'),('semester','Semester Project'),('personal','Personal Project')]).get(project.project_type)"/>
+                    </span>
+
+                    <h1 class="nspp-project-title" t-esc="project.title"/>
+
+                    <div class="nspp-project-meta">
+                        <span t-if="project.tools_used"><i class="fa fa-code"/><t t-esc="project.tools_used"/></span>
+                        <span><i class="fa fa-eye"/><t t-esc="project.view_count"/> views</span>
+                        <span t-if="project.project_end"><i class="fa fa-calendar"/><t t-esc="project.project_end"/></span>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="nspp-side-card">
+                                <div class="nspp-prose">
+                                    <div t-if="project.description" t-field="project.description"/>
+
+                                    <t t-if="project.abstract">
+                                        <h5>Abstract</h5>
+                                        <div t-field="project.abstract"/>
+                                    </t>
+                                    <t t-if="project.objectives">
+                                        <h5>Objectives</h5>
+                                        <div t-field="project.objectives"/>
+                                    </t>
+                                    <t t-if="project.methodologies">
+                                        <h5>Methodology</h5>
+                                        <div t-field="project.methodologies"/>
+                                    </t>
+                                    <t t-if="project.outcomes">
+                                        <h5>Outcomes</h5>
+                                        <div t-field="project.outcomes"/>
+                                    </t>
+
+                                    <t t-if="project.image_ids">
+                                        <h5>Gallery</h5>
+                                        <div class="nspp-gallery">
+                                            <img t-foreach="project.image_ids" t-as="img" t-key="img.id"
+                                                 t-attf-src="/web/image/ir.attachment/#{img.id}/datas"
+                                                 t-att-alt="project.title"/>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2 mt-4">
+                                    <a t-attf-href="/projects/#{project.id}/report.pdf" target="_blank"
+                                       class="btn nspp-btn-primary text-white">
+                                        <i class="fa fa-file-pdf-o me-1"/>Download One-Pager
+                                    </a>
+                                    <a t-if="project.link" t-att-href="project.link" target="_blank"
+                                       class="btn btn-outline-secondary">
+                                        <i class="fa fa-external-link me-1"/>Project Link
+                                    </a>
+                                    <a t-if="project.video_url" t-att-href="project.video_url" target="_blank"
+                                       class="btn btn-outline-secondary">
+                                        <i class="fa fa-play-circle me-1"/>Watch Demo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <div class="nspp-project-aside">
+
+                                <div class="nspp-side-card">
+                                    <div class="nspp-side-card__title"><i class="fa fa-users"/>Project Team</div>
+                                    <div t-foreach="project.student_ids" t-as="member" t-key="member.id" class="nspp-team-member">
+                                        <img t-if="member.image" class="nspp-team-member__avatar"
+                                             t-att-src="image_data_uri(member.image)" t-att-alt="member.name"/>
+                                        <div t-else="" class="nspp-team-member__initials">
+                                            <t t-esc="''.join([w[0] for w in (member.name or '?').split()[:2]]).upper()"/>
+                                        </div>
+                                        <div class="nspp-team-member__info">
+                                            <div class="nspp-team-member__name" t-esc="member.name"/>
+                                            <div class="nspp-team-member__sub" t-esc="member.discipline_id.name or ''"/>
+                                        </div>
+                                        <div class="nspp-team-member__actions">
+                                            <a t-if="member.cv_public_token" t-attf-href="/cv/public/#{member.cv_public_token}"
+                                               target="_blank" class="btn btn-sm btn-outline-primary" title="View CV">
+                                                <i class="fa fa-file-text-o"/>
+                                            </a>
+                                            <form t-if="is_employer" t-attf-action="/projects/#{project.id}/select/#{member.id}" method="post">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-sm nspp-btn-primary text-white" title="Select for interview">
+                                                    <i class="fa fa-check"/>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <div t-if="selected" class="alert alert-success mt-3 mb-0 py-2 px-3">
+                                        <small>Candidate selected for interview.</small>
+                                    </div>
+                                </div>
+
+                                <div class="nspp-side-card">
+                                    <div class="nspp-side-card__title"><i class="fa fa-envelope-o"/>Contact About This Project</div>
+                                    <div t-if="inquired" class="alert alert-success py-2 px-3">
+                                        <small>Thanks — your message has been sent.</small>
+                                    </div>
+                                    <form t-attf-action="/projects/#{project.id}/inquire" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <div class="mb-2"><input type="text" name="name" class="form-control" placeholder="Your name" required="required"/></div>
+                                        <div class="mb-2"><input type="email" name="email" class="form-control" placeholder="Your email" required="required"/></div>
+                                        <div class="mb-2"><input type="text" name="company" class="form-control" placeholder="Company (optional)"/></div>
+                                        <div class="mb-3"><textarea name="message" class="form-control" rows="3" placeholder="Your message" required="required"/></div>
+                                        <button type="submit" class="btn nspp-btn-primary text-white w-100">
+                                            <i class="fa fa-paper-plane me-1"/>Send Inquiry
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div t-if="other_projects" class="nspp-side-card">
+                                    <div class="nspp-side-card__title"><i class="fa fa-th-large"/>More From This Team</div>
+                                    <div class="nspp-link-list">
+                                        <a t-foreach="other_projects" t-as="op" t-key="op.id" t-attf-href="/projects/#{op.id}">
+                                            <t t-esc="op.title"/>
+                                        </a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

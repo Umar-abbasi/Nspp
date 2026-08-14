@@ -1,0 +1,63 @@
+{
+    'name': 'NUTECH Students Placement Portal (NSPP)',
+    'version': '19.0.1.0.0',
+    'category': 'Human Resources',
+    'summary': 'Placement portal for NUTECH students, alumni, employers and faculty',
+    'description': """
+NUTECH Students Placement Portal
+=================================
+Odoo rebuild of the legacy NSPP PHP application: student profiling, faculty
+advisory & workshop sessions, employer interview selection, alumni tracking,
+DOU/DSL/Higher Authority oversight, and student CV/project showcase.
+    """,
+    'author': 'NUTECH ICT',
+    'depends': ['base', 'mail', 'portal', 'website'],
+    'data': [
+        'security/nspp_groups.xml',
+        'security/ir.model.access.csv',
+        'security/nspp_security.xml',
+        'wizard/nspp_employer_select_wizard_views.xml',
+        'wizard/nspp_dou_comment_wizard_views.xml',
+        'wizard/nspp_create_login_wizard_views.xml',
+        'wizard/nspp_session_register_wizard_views.xml',
+        'wizard/nspp_bulk_student_upload_wizard_views.xml',
+        'wizard/nspp_bulk_faculty_assign_wizard_views.xml',
+        'wizard/nspp_broadcast_wizard_views.xml',
+        'views/nspp_discipline_views.xml',
+        'views/nspp_education_config_views.xml',
+        'views/nspp_student_views.xml',
+        'views/nspp_faculty_views.xml',
+        'views/nspp_employer_views.xml',
+        'views/nspp_alumni_views.xml',
+        'views/nspp_session_views.xml',
+        'views/nspp_project_views.xml',
+        'views/nspp_cv_views.xml',
+        'views/nspp_notification_views.xml',
+        'views/nspp_faculty_handover_views.xml',
+        'views/nspp_audit_log_views.xml',
+        'views/nspp_placement_report_views.xml',
+        'views/nspp_access_review_views.xml',
+        'views/portal_templates.xml',
+        'views/public_project_templates.xml',
+        'report/nspp_cv_report.xml',
+        'report/nspp_cv_report_template.xml',
+        'report/nspp_project_report.xml',
+        'report/nspp_project_report_template.xml',
+        'views/nspp_menus.xml',
+    ],
+    'assets': {
+        'web.assets_frontend': [
+            'nspp/static/src/css/nspp_portal.css',
+            'nspp/static/src/js/nspp_portal.js',
+        ],
+        'web.assets_backend': [
+            'nspp/static/src/scss/nspp_dashboard.scss',
+            'nspp/static/src/js/nspp_dashboard.js',
+            'nspp/static/src/xml/nspp_dashboard.xml',
+        ],
+    },
+    'installable': True,
+    'application': True,
+    'license': 'LGPL-3',
+    'post_init_hook': 'post_init_hook',
+}

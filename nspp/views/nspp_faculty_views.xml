@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_faculty_list" model="ir.ui.view">
+        <field name="name">nspp.faculty.list</field>
+        <field name="model">nspp.faculty</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="employee_code"/>
+                <field name="designation"/>
+                <field name="department"/>
+                <field name="student_count"/>
+                <field name="is_validated"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nspp_faculty_form" model="ir.ui.view">
+        <field name="name">nspp.faculty.form</field>
+        <field name="model">nspp.faculty</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Validate Profile" type="object" name="action_validate"
+                            invisible="is_validated" groups="nspp.group_nspp_noric"/>
+                    <button string="Reset Password" type="object" name="action_reset_password"
+                            invisible="not user_id" groups="nspp.group_nspp_noric"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="email"/>
+                            <field name="work_email"/>
+                            <field name="phone"/>
+                            <field name="employee_code"/>
+                            <field name="user_id" groups="nspp.group_nspp_noric"/>
+                            <field name="is_validated" groups="nspp.group_nspp_noric"/>
+                        </group>
+                        <group>
+                            <field name="designation"/>
+                            <field name="department"/>
+                            <field name="qualification"/>
+                            <field name="specialization"/>
+                            <field name="office_location"/>
+                            <field name="joining_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Advised Students">
+                            <field name="student_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="nims_code"/>
+                                    <field name="is_validated"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_nspp_faculty" model="ir.actions.act_window">
+        <field name="name">Faculty</field>
+        <field name="res_model">nspp.faculty</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

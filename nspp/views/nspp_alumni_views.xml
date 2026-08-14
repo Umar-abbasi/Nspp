@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_alumni_list" model="ir.ui.view">
+        <field name="name">nspp.alumni.list</field>
+        <field name="model">nspp.alumni</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="nims_code"/>
+                <field name="discipline_id"/>
+                <field name="employer_id"/>
+                <field name="current_company"/>
+                <field name="year_of_induction"/>
+                <field name="designation"/>
+                <field name="is_validated"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nspp_alumni_form" model="ir.ui.view">
+        <field name="name">nspp.alumni.form</field>
+        <field name="model">nspp.alumni</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Validate Profile" type="object" name="action_validate"
+                            invisible="is_validated" groups="nspp.group_nspp_noric"/>
+                    <button string="Reset Password" type="object" name="action_reset_password"
+                            invisible="not user_id" groups="nspp.group_nspp_noric"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="linkedin_url"/>
+                            <field name="nims_code"/>
+                            <field name="cnic"/>
+                            <field name="discipline_id"/>
+                            <field name="user_id" groups="nspp.group_nspp_noric"/>
+                            <field name="student_id" groups="nspp.group_nspp_noric"/>
+                            <field name="is_validated" groups="nspp.group_nspp_noric"/>
+                        </group>
+                        <group>
+                            <field name="employer_id"/>
+                            <field name="current_company"/>
+                            <field name="year_of_induction"/>
+                            <field name="designation"/>
+                            <field name="is_mentor"/>
+                            <field name="mentor_specialization" invisible="not is_mentor"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Success Stories" groups="nspp.group_nspp_noric">
+                            <field name="story_ids">
+                                <list editable="bottom">
+                                    <field name="title"/>
+                                    <field name="published"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Career Timeline">
+                            <field name="career_ids" readonly="1">
+                                <list>
+                                    <field name="company_name"/>
+                                    <field name="designation"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="is_current"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Give-Back Log" groups="nspp.group_nspp_noric">
+                            <field name="engagement_ids" readonly="1">
+                                <list>
+                                    <field name="activity_type"/>
+                                    <field name="date"/>
+                                    <field name="hours"/>
+                                    <field name="amount"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_nspp_alumni" model="ir.actions.act_window">
+        <field name="name">Alumni</field>
+        <field name="res_model">nspp.alumni</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

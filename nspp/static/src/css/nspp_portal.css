@@ -1,0 +1,1555 @@
+/* ==========================================================================
+   NSPP — frontend design system
+   Loaded into web.assets_frontend, so it styles BOTH the /my/* portal
+   (students, faculty, alumni) and the public /projects showcase.
+   ========================================================================== */
+
+:root {
+    /* Brand — NUTECH navy + gold, expanded into a usable scale */
+    --nspp-primary-50:  #eef3fb;
+    --nspp-primary-100: #dbe5f6;
+    --nspp-primary-200: #b8caec;
+    --nspp-primary-400: #4a6fae;
+    --nspp-primary:     #2b4c8c;
+    --nspp-primary-600: #23407a;
+    --nspp-primary-dark:#1c3766;
+    --nspp-primary-900: #14213d;
+
+    --nspp-accent:      #d4a92e;
+    --nspp-accent-soft: #fdf5e0;
+
+    /* Neutrals */
+    --nspp-ink:        #16203a;
+    --nspp-body:       #47536e;
+    --nspp-muted:      #7b869e;
+    --nspp-line:       #e6eaf3;
+    --nspp-line-soft:  #eef1f7;
+    --nspp-bg-soft:    #f4f6fb;
+    --nspp-surface:    #ffffff;
+
+    /* Status */
+    --nspp-success:      #147d54;
+    --nspp-success-soft: #e3f6ed;
+    --nspp-warn:         #9a6400;
+    --nspp-warn-soft:    #fdf1da;
+    --nspp-danger:       #b3261e;
+    --nspp-danger-soft:  #fdeceb;
+    --nspp-info:         #1d5fa8;
+    --nspp-info-soft:    #e7f1fc;
+
+    /* Elevation — layered rather than one flat drop */
+    --nspp-shadow-xs: 0 1px 2px rgba(20, 33, 61, .06);
+    --nspp-shadow-sm: 0 2px 8px rgba(20, 33, 61, .06), 0 1px 2px rgba(20, 33, 61, .04);
+    --nspp-shadow-md: 0 8px 20px rgba(20, 33, 61, .08), 0 2px 6px rgba(20, 33, 61, .04);
+    --nspp-shadow-lg: 0 18px 44px rgba(20, 33, 61, .13), 0 4px 12px rgba(20, 33, 61, .06);
+    --nspp-ring: 0 0 0 3px rgba(43, 76, 140, .18);
+
+    /* Shape */
+    --nspp-radius-sm: 8px;
+    --nspp-radius:    12px;
+    --nspp-radius-lg: 16px;
+    --nspp-radius-xl: 22px;
+    --nspp-pill:      999px;
+
+    --nspp-ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+.nspp-card,
+.nspp-entry-card,
+.nspp-sidebar,
+.nspp-cv-header {
+    color: var(--nspp-body);
+}
+
+.nspp-card h1, .nspp-card h2, .nspp-card h3,
+.nspp-card h4, .nspp-card h5, .nspp-card h6 {
+    color: var(--nspp-ink);
+    letter-spacing: -.01em;
+}
+
+/* --------------------------------------------------------------------------
+   Top bar
+   -------------------------------------------------------------------------- */
+
+.nspp-topbar {
+    background: linear-gradient(120deg, var(--nspp-primary) 0%, var(--nspp-primary-dark) 55%, var(--nspp-primary-900) 100%) !important;
+    box-shadow: var(--nspp-shadow-md);
+    padding-top: 10px;
+    padding-bottom: 10px;
+    position: relative;
+}
+
+.nspp-topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--nspp-accent), rgba(212, 169, 46, 0) 65%);
+}
+
+.nspp-topbar .navbar-brand {
+    color: #fff !important;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: .01em;
+}
+
+.nspp-topbar .navbar-brand i {
+    color: var(--nspp-accent);
+}
+
+.nspp-topbar .nav-link {
+    color: rgba(255, 255, 255, .88) !important;
+    font-weight: 500;
+    border-radius: var(--nspp-radius-sm);
+    transition: background .18s var(--nspp-ease), color .18s var(--nspp-ease);
+}
+
+.nspp-topbar .nav-link:hover {
+    background: rgba(255, 255, 255, .12);
+    color: #fff !important;
+}
+
+.nspp-sidebar-toggle {
+    color: #fff;
+    font-size: 1.15rem;
+    border: none;
+    background: rgba(255, 255, 255, .1);
+    border-radius: var(--nspp-radius-sm);
+    width: 38px;
+    height: 38px;
+    transition: background .18s var(--nspp-ease);
+}
+
+.nspp-sidebar-toggle:hover {
+    background: rgba(255, 255, 255, .2);
+    color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Portal shell + sidebar
+   -------------------------------------------------------------------------- */
+
+#wrap.o_portal_wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 26px;
+}
+
+.nspp-sidebar {
+    width: 244px;
+    flex: 0 0 244px;
+    background: var(--nspp-surface);
+    border: 1px solid var(--nspp-line-soft);
+    border-radius: var(--nspp-radius-lg);
+    box-shadow: var(--nspp-shadow-sm);
+    padding: 18px 0 14px;
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+}
+
+.nspp-sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 20px 16px;
+    font-weight: 700;
+    font-size: .98rem;
+    color: var(--nspp-primary-dark);
+    border-bottom: 1px solid var(--nspp-line-soft);
+    margin-bottom: 12px;
+    letter-spacing: -.01em;
+}
+
+.nspp-sidebar__brand i {
+    color: var(--nspp-accent);
+    font-size: 1.2rem;
+}
+
+.nspp-sidebar__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 12px;
+}
+
+.nspp-sidebar__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--nspp-radius-sm);
+    color: var(--nspp-body);
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+    transition: background .18s var(--nspp-ease), color .18s var(--nspp-ease), transform .18s var(--nspp-ease);
+}
+
+.nspp-sidebar__link i {
+    width: 18px;
+    text-align: center;
+    color: var(--nspp-primary-400);
+    transition: color .18s var(--nspp-ease);
+}
+
+.nspp-sidebar__link:hover {
+    background: var(--nspp-primary-50);
+    color: var(--nspp-primary-dark);
+    text-decoration: none;
+    transform: translateX(2px);
+}
+
+.nspp-sidebar__link:hover i {
+    color: var(--nspp-primary);
+}
+
+.nspp-sidebar__link.active {
+    background: linear-gradient(120deg, var(--nspp-primary) 0%, var(--nspp-primary-600) 100%);
+    color: #fff;
+    box-shadow: var(--nspp-shadow-sm);
+}
+
+.nspp-sidebar__link.active i,
+.nspp-sidebar__link.active:hover i {
+    color: var(--nspp-accent);
+}
+
+.nspp-sidebar__link.active:hover {
+    color: #fff;
+    transform: none;
+}
+
+/* Unread-count pill riding the Notifications link */
+.nspp-sidebar__link .badge {
+    font-size: .68rem;
+    font-weight: 700;
+    padding: .25em .5em;
+    border-radius: var(--nspp-pill);
+}
+
+.nspp-sidebar__footer {
+    margin-top: auto;
+    padding: 12px 12px 0;
+    border-top: 1px solid var(--nspp-line-soft);
+}
+
+.nspp-sidebar__footer .nspp-sidebar__link:hover {
+    background: var(--nspp-danger-soft);
+    color: var(--nspp-danger);
+}
+
+.nspp-sidebar__footer .nspp-sidebar__link:hover i {
+    color: var(--nspp-danger);
+}
+
+/* --------------------------------------------------------------------------
+   Profile header (student / faculty / alumni)
+   -------------------------------------------------------------------------- */
+
+.nspp-cv-header {
+    position: relative;
+    border-radius: var(--nspp-radius-lg);
+    overflow: hidden;
+    margin-bottom: 26px;
+    background: var(--nspp-surface);
+    box-shadow: var(--nspp-shadow-md);
+    border: 1px solid var(--nspp-line-soft);
+}
+
+.nspp-cv-header__cover {
+    height: 148px;
+    background:
+        radial-gradient(circle at 88% 18%, rgba(212, 169, 46, .38), transparent 52%),
+        radial-gradient(circle at 12% 88%, rgba(74, 111, 174, .45), transparent 55%),
+        linear-gradient(120deg, var(--nspp-primary) 0%, var(--nspp-primary-dark) 58%, var(--nspp-primary-900) 100%);
+    position: relative;
+}
+
+/* Subtle diagonal texture over the cover */
+.nspp-cv-header__cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, .04) 0 2px,
+        transparent 2px 10px
+    );
+}
+
+.nspp-cv-header__body {
+    background: var(--nspp-surface);
+    padding: 20px 26px 22px 168px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    min-height: 84px;
+}
+
+.nspp-avatar-wrap {
+    position: absolute;
+    top: 88px;
+    left: 26px;
+    width: 116px;
+    height: 116px;
+    z-index: 2;
+}
+
+.nspp-avatar-wrap img {
+    width: 116px;
+    height: 116px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid var(--nspp-surface);
+    box-shadow: var(--nspp-shadow-md);
+    background: var(--nspp-bg-soft);
+}
+
+.nspp-avatar-edit {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--nspp-primary), var(--nspp-primary-dark));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 3px solid var(--nspp-surface);
+    font-size: 13px;
+    box-shadow: var(--nspp-shadow-sm);
+    transition: transform .18s var(--nspp-ease);
+}
+
+.nspp-avatar-wrap:hover .nspp-avatar-edit {
+    transform: scale(1.08);
+}
+
+.nspp-cv-header__info {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.nspp-cv-header__info h1 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--nspp-ink);
+    margin-bottom: 3px;
+    letter-spacing: -.02em;
+}
+
+.nspp-cv-header__info .text-muted {
+    font-size: .94rem;
+    color: var(--nspp-muted) !important;
+}
+
+.nspp-stat-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.nspp-stat-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--nspp-primary-50);
+    color: var(--nspp-primary-dark);
+    border-radius: var(--nspp-pill);
+    padding: 5px 14px;
+    font-size: .8rem;
+    font-weight: 600;
+    border: 1px solid var(--nspp-primary-100);
+}
+
+.nspp-stat-badge i {
+    color: var(--nspp-primary-400);
+}
+
+/* Profile-completeness meter */
+.nspp-cv-header .progress {
+    height: 7px;
+    border-radius: var(--nspp-pill);
+    background: var(--nspp-line);
+    overflow: hidden;
+}
+
+.nspp-cv-header .progress-bar {
+    background: linear-gradient(90deg, var(--nspp-primary-400), var(--nspp-primary));
+    border-radius: var(--nspp-pill);
+    transition: width .6s var(--nspp-ease);
+}
+
+.nspp-social-icons {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+    align-self: flex-end;
+}
+
+.nspp-social-icons a {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nspp-bg-soft);
+    color: var(--nspp-primary-dark);
+    border: 1px solid var(--nspp-line);
+    text-decoration: none;
+    transition: background .18s var(--nspp-ease), color .18s var(--nspp-ease), transform .18s var(--nspp-ease);
+}
+
+.nspp-social-icons a:hover {
+    background: linear-gradient(135deg, var(--nspp-primary), var(--nspp-primary-dark));
+    color: #fff;
+    border-color: transparent;
+    transform: translateY(-2px);
+}
+
+/* --------------------------------------------------------------------------
+   Tabs
+   -------------------------------------------------------------------------- */
+
+.nspp-tabs {
+    border-bottom: none;
+    gap: 7px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.nspp-tabs .nav-link {
+    border-radius: var(--nspp-pill);
+    padding: 8px 17px;
+    font-weight: 600;
+    font-size: .86rem;
+    color: var(--nspp-body);
+    background: var(--nspp-surface);
+    border: 1px solid var(--nspp-line);
+    transition: all .18s var(--nspp-ease);
+}
+
+.nspp-tabs .nav-link:hover {
+    background: var(--nspp-primary-50);
+    color: var(--nspp-primary-dark);
+    border-color: var(--nspp-primary-100);
+}
+
+.nspp-tabs .nav-link.active {
+    background: linear-gradient(120deg, var(--nspp-primary) 0%, var(--nspp-primary-600) 100%);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: var(--nspp-shadow-sm);
+}
+
+.nspp-tabs .nav-link i {
+    margin-right: 7px;
+    opacity: .85;
+}
+
+/* --------------------------------------------------------------------------
+   Cards
+   -------------------------------------------------------------------------- */
+
+.nspp-card {
+    background: var(--nspp-surface);
+    border: 1px solid var(--nspp-line-soft);
+    border-radius: var(--nspp-radius-lg);
+    padding: 24px;
+    box-shadow: var(--nspp-shadow-sm);
+    margin-bottom: 20px;
+    transition: box-shadow .22s var(--nspp-ease);
+}
+
+.nspp-card:hover {
+    box-shadow: var(--nspp-shadow-md);
+}
+
+.nspp-section-title {
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: var(--nspp-ink);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--nspp-line-soft);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -.01em;
+}
+
+.nspp-section-title i {
+    color: var(--nspp-accent);
+    font-size: 1.05rem;
+}
+
+.nspp-entry-card {
+    border: 1px solid var(--nspp-line);
+    border-left: 3px solid var(--nspp-primary-200);
+    border-radius: var(--nspp-radius);
+    padding: 15px 17px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--nspp-bg-soft);
+    transition: border-color .18s var(--nspp-ease), background .18s var(--nspp-ease), transform .18s var(--nspp-ease);
+}
+
+.nspp-entry-card:hover {
+    border-left-color: var(--nspp-accent);
+    background: var(--nspp-surface);
+    transform: translateX(2px);
+}
+
+.nspp-entry-card h6 {
+    margin-bottom: 3px;
+    font-weight: 700;
+    font-size: .96rem;
+    color: var(--nspp-ink);
+}
+
+.nspp-entry-card small {
+    color: var(--nspp-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Chips, pills, badges
+   -------------------------------------------------------------------------- */
+
+.nspp-skill-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--nspp-bg-soft);
+    border: 1px solid var(--nspp-line);
+    border-radius: var(--nspp-radius);
+    padding: 13px 15px;
+    width: 100%;
+    transition: border-color .18s var(--nspp-ease);
+}
+
+.nspp-skill-pill:focus-within {
+    border-color: var(--nspp-primary-200);
+}
+
+.nspp-skill-pill label {
+    font-weight: 600;
+    font-size: .86rem;
+    color: var(--nspp-primary-dark);
+    margin-bottom: 7px;
+    display: block;
+}
+
+.nspp-hobby-tag {
+    display: inline-flex;
+    align-items: center;
+    background: var(--nspp-primary-50);
+    color: var(--nspp-primary-dark);
+    border: 1px solid var(--nspp-primary-100);
+    border-radius: var(--nspp-pill);
+    padding: 5px 13px;
+    margin: 0 6px 7px 0;
+    font-size: .83rem;
+    font-weight: 600;
+    transition: background .18s var(--nspp-ease);
+}
+
+.nspp-hobby-tag:hover {
+    background: var(--nspp-primary-100);
+}
+
+/* Bootstrap badge harmonisation inside NSPP surfaces */
+.nspp-card .badge,
+.nspp-entry-card .badge {
+    font-weight: 600;
+    letter-spacing: .01em;
+    padding: .38em .7em;
+    border-radius: var(--nspp-pill);
+}
+
+/* --------------------------------------------------------------------------
+   Forms
+   -------------------------------------------------------------------------- */
+
+.nspp-card .form-label {
+    font-weight: 600;
+    font-size: .84rem;
+    color: var(--nspp-body);
+    margin-bottom: 6px;
+    letter-spacing: .005em;
+}
+
+.nspp-card .form-control,
+.nspp-card .form-select {
+    border: 1px solid var(--nspp-line);
+    border-radius: var(--nspp-radius-sm);
+    padding: .55rem .8rem;
+    font-size: .92rem;
+    color: var(--nspp-ink);
+    background-color: var(--nspp-surface);
+    transition: border-color .18s var(--nspp-ease), box-shadow .18s var(--nspp-ease);
+}
+
+.nspp-card .form-control::placeholder {
+    color: #a8b1c4;
+}
+
+.nspp-card .form-control:focus,
+.nspp-card .form-select:focus {
+    border-color: var(--nspp-primary-400);
+    box-shadow: var(--nspp-ring);
+    outline: none;
+}
+
+.nspp-card .form-control:disabled,
+.nspp-card .form-control[readonly] {
+    background-color: var(--nspp-bg-soft);
+    color: var(--nspp-muted);
+}
+
+.nspp-card .form-text {
+    font-size: .78rem;
+    color: var(--nspp-muted);
+}
+
+.nspp-card .form-check-input:checked {
+    background-color: var(--nspp-primary);
+    border-color: var(--nspp-primary);
+}
+
+.nspp-card .form-check-input:focus {
+    box-shadow: var(--nspp-ring);
+    border-color: var(--nspp-primary-400);
+}
+
+.nspp-card .form-check-label {
+    font-size: .88rem;
+    color: var(--nspp-body);
+}
+
+.nspp-card hr {
+    border-color: var(--nspp-line-soft);
+    opacity: 1;
+    margin: 22px 0;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.nspp-btn-primary {
+    background: linear-gradient(120deg, var(--nspp-primary) 0%, var(--nspp-primary-600) 100%);
+    border: 1px solid transparent;
+    border-radius: var(--nspp-radius-sm);
+    font-weight: 600;
+    letter-spacing: .01em;
+    padding: .5rem 1.15rem;
+    box-shadow: var(--nspp-shadow-xs);
+    transition: transform .18s var(--nspp-ease), box-shadow .18s var(--nspp-ease), filter .18s var(--nspp-ease);
+}
+
+.nspp-btn-primary:hover,
+.nspp-btn-primary:focus {
+    background: linear-gradient(120deg, var(--nspp-primary-600) 0%, var(--nspp-primary-dark) 100%);
+    border-color: transparent;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: var(--nspp-shadow-md);
+}
+
+.nspp-btn-primary:active {
+    transform: translateY(0);
+}
+
+.nspp-btn-primary:focus-visible {
+    box-shadow: var(--nspp-ring), var(--nspp-shadow-md);
+    outline: none;
+}
+
+.nspp-card .btn-outline-secondary,
+.nspp-card .btn-outline-primary,
+.nspp-card .btn-outline-danger,
+.nspp-card .btn-outline-success {
+    border-radius: var(--nspp-radius-sm);
+    font-weight: 600;
+    transition: transform .18s var(--nspp-ease), box-shadow .18s var(--nspp-ease);
+}
+
+.nspp-card .btn-outline-secondary:hover,
+.nspp-card .btn-outline-primary:hover,
+.nspp-card .btn-outline-danger:hover,
+.nspp-card .btn-outline-success:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--nspp-shadow-xs);
+}
+
+/* --------------------------------------------------------------------------
+   Rich-text editor (built by nspp_portal.js)
+   -------------------------------------------------------------------------- */
+
+.nspp-rte-wrap {
+    border: 1px solid var(--nspp-line);
+    border-radius: var(--nspp-radius-sm);
+    overflow: hidden;
+    background: var(--nspp-surface);
+    transition: border-color .18s var(--nspp-ease), box-shadow .18s var(--nspp-ease);
+}
+
+.nspp-rte-wrap:focus-within {
+    border-color: var(--nspp-primary-400);
+    box-shadow: var(--nspp-ring);
+}
+
+.nspp-rte-toolbar {
+    display: flex;
+    gap: 3px;
+    padding: 7px 8px;
+    background: var(--nspp-bg-soft);
+    border-bottom: 1px solid var(--nspp-line);
+}
+
+.nspp-rte-btn {
+    width: 31px;
+    height: 31px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    color: var(--nspp-body);
+    cursor: pointer;
+    font-size: .85rem;
+    transition: background .15s var(--nspp-ease), color .15s var(--nspp-ease);
+}
+
+.nspp-rte-btn:hover {
+    background: var(--nspp-surface);
+    color: var(--nspp-primary);
+    box-shadow: var(--nspp-shadow-xs);
+}
+
+.nspp-rte-editor {
+    min-height: 96px;
+    padding: 12px 14px;
+    outline: none;
+    font-size: .92rem;
+    color: var(--nspp-ink);
+    line-height: 1.6;
+}
+
+.nspp-rte-editor ul,
+.nspp-rte-editor ol {
+    margin-bottom: 0;
+    padding-left: 1.4rem;
+}
+
+/* --------------------------------------------------------------------------
+   Tag input (built by nspp_portal.js)
+   -------------------------------------------------------------------------- */
+
+.nspp-tag-input .nspp-tag-list {
+    margin-bottom: 7px;
+    min-height: 4px;
+}
+
+.nspp-tag-input .input-group .form-control {
+    border-radius: var(--nspp-radius-sm) 0 0 var(--nspp-radius-sm);
+}
+
+.nspp-tag-input .nspp-tag-add {
+    border-radius: 0 var(--nspp-radius-sm) var(--nspp-radius-sm) 0;
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Tables, pagers, alerts, empty states
+   -------------------------------------------------------------------------- */
+
+.o_portal_wrap .table {
+    border-radius: var(--nspp-radius);
+    overflow: hidden;
+    box-shadow: var(--nspp-shadow-sm);
+    background: var(--nspp-surface);
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.o_portal_wrap .table thead th {
+    background: var(--nspp-primary-50);
+    color: var(--nspp-primary-dark);
+    font-weight: 700;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    border-bottom: 1px solid var(--nspp-primary-100);
+    padding: 12px 14px;
+}
+
+.o_portal_wrap .table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--nspp-line-soft);
+    color: var(--nspp-body);
+    vertical-align: middle;
+}
+
+.o_portal_wrap .table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.o_portal_wrap .table tbody tr {
+    transition: background .15s var(--nspp-ease);
+}
+
+.o_portal_wrap .table tbody tr:hover {
+    background: var(--nspp-primary-50);
+}
+
+.o_portal_wrap .alert {
+    border: 1px solid var(--nspp-line);
+    border-radius: var(--nspp-radius);
+    box-shadow: var(--nspp-shadow-xs);
+    font-size: .92rem;
+}
+
+.o_portal_wrap .alert-info {
+    background: var(--nspp-info-soft);
+    border-color: #cfe2f6;
+    color: var(--nspp-info);
+}
+
+.o_portal_wrap .alert-warning {
+    background: var(--nspp-warn-soft);
+    border-color: #f6e3bd;
+    color: var(--nspp-warn);
+}
+
+.o_portal_wrap .alert-success {
+    background: var(--nspp-success-soft);
+    border-color: #c7ecda;
+    color: var(--nspp-success);
+}
+
+.o_portal_pager .pagination {
+    gap: 5px;
+}
+
+.o_portal_pager .page-link {
+    border: 1px solid var(--nspp-line);
+    border-radius: var(--nspp-radius-sm) !important;
+    color: var(--nspp-body);
+    font-weight: 600;
+    font-size: .87rem;
+    padding: .42rem .78rem;
+    transition: all .16s var(--nspp-ease);
+}
+
+.o_portal_pager .page-link:hover {
+    background: var(--nspp-primary-50);
+    border-color: var(--nspp-primary-200);
+    color: var(--nspp-primary-dark);
+}
+
+.o_portal_pager .active .page-link {
+    background: var(--nspp-primary);
+    border-color: var(--nspp-primary);
+    color: #fff;
+}
+
+/* ==========================================================================
+   PUBLIC PROJECT SHOWCASE  (/projects)
+   ========================================================================== */
+
+.nspp-public {
+    background: var(--nspp-bg-soft);
+    padding-bottom: 56px;
+    min-height: 60vh;
+}
+
+.nspp-public-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(212, 169, 46, .32), transparent 50%),
+        radial-gradient(circle at 8% 85%, rgba(74, 111, 174, .5), transparent 55%),
+        linear-gradient(120deg, var(--nspp-primary) 0%, var(--nspp-primary-dark) 55%, var(--nspp-primary-900) 100%);
+    color: #fff;
+    padding: 58px 0 62px;
+    margin-bottom: 34px;
+}
+
+.nspp-public-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+        135deg,
+        rgba(255, 255, 255, .045) 0 2px,
+        transparent 2px 11px
+    );
+    pointer-events: none;
+}
+
+.nspp-public-hero__inner {
+    position: relative;
+    z-index: 1;
+}
+
+.nspp-public-hero h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.nspp-public-hero p {
+    font-size: 1.04rem;
+    color: rgba(255, 255, 255, .8);
+    max-width: 620px;
+    margin-bottom: 0;
+}
+
+.nspp-public-hero__eyebrow {
+    display: inline-block;
+    font-size: .74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .13em;
+    color: var(--nspp-accent);
+    margin-bottom: 12px;
+}
+
+/* Filter bar floating over the hero edge */
+.nspp-filter-bar {
+    background: var(--nspp-surface);
+    border: 1px solid var(--nspp-line-soft);
+    border-radius: var(--nspp-radius-lg);
+    box-shadow: var(--nspp-shadow-md);
+    padding: 18px 20px;
+    margin-top: -66px;
+    margin-bottom: 26px;
+    position: relative;
+    z-index: 2;
+}
+
+.nspp-filter-bar .form-control,
+.nspp-filter-bar .form-select {
+    border: 1px solid var(--nspp-line);
+    border-radius: var(--nspp-radius-sm);
+    font-size: .91rem;
+    padding: .55rem .8rem;
+    transition: border-color .18s var(--nspp-ease), box-shadow .18s var(--nspp-ease);
+}
+
+.nspp-filter-bar .form-control:focus,
+.nspp-filter-bar .form-select:focus {
+    border-color: var(--nspp-primary-400);
+    box-shadow: var(--nspp-ring);
+    outline: none;
+}
+
+.nspp-tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 28px;
+}
+
+.nspp-tag-cloud__label {
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--nspp-muted);
+    margin-right: 4px;
+}
+
+.nspp-tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--nspp-surface);
+    border: 1px solid var(--nspp-line);
+    border-radius: var(--nspp-pill);
+    padding: 5px 13px;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--nspp-body);
+    text-decoration: none;
+    transition: all .18s var(--nspp-ease);
+}
+
+.nspp-tag-chip:hover {
+    background: var(--nspp-primary);
+    border-color: var(--nspp-primary);
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: var(--nspp-shadow-sm);
+}
+
+.nspp-tag-chip__count {
+    font-size: .74rem;
+    opacity: .65;
+}
+
+/* Project grid */
+.nspp-project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
+}
+
+.nspp-project-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--nspp-surface);
+    border: 1px solid var(--nspp-line-soft);
+    border-radius: var(--nspp-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--nspp-shadow-sm);
+    text-decoration: none;
+    height: 100%;
+    transition: transform .24s var(--nspp-ease), box-shadow .24s var(--nspp-ease), border-color .24s var(--nspp-ease);
+}
+
+.nspp-project-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--nspp-shadow-lg);
+    border-color: var(--nspp-primary-100);
+    text-decoration: none;
+}
+
+.nspp-project-card__media {
+    position: relative;
+    height: 178px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--nspp-primary-50), var(--nspp-primary-100));
+}
+
+.nspp-project-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s var(--nspp-ease);
+}
+
+.nspp-project-card:hover .nspp-project-card__media img {
+    transform: scale(1.06);
+}
+
+/* Placeholder when a project has no banner image */
+.nspp-project-card__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--nspp-primary-200);
+    font-size: 2.4rem;
+}
+
+.nspp-project-card__body {
+    padding: 17px 19px 19px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+}
+
+.nspp-project-card__title {
+    font-size: 1.03rem;
+    font-weight: 700;
+    color: var(--nspp-ink);
+    line-height: 1.35;
+    letter-spacing: -.01em;
+    margin: 0;
+}
+
+.nspp-project-card__team {
+    font-size: .84rem;
+    color: var(--nspp-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nspp-project-card__tools {
+    margin-top: auto;
+    padding-top: 10px;
+    font-size: .79rem;
+    color: var(--nspp-muted);
+    border-top: 1px solid var(--nspp-line-soft);
+}
+
+/* Project-type badge */
+.nspp-type-badge {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--nspp-pill);
+    padding: 4px 12px;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    background: var(--nspp-primary-50);
+    color: var(--nspp-primary-dark);
+    border: 1px solid var(--nspp-primary-100);
+}
+
+.nspp-type-badge--fyp {
+    background: var(--nspp-accent-soft);
+    color: #8a6a00;
+    border-color: #f0dfae;
+}
+
+.nspp-type-badge--semester {
+    background: var(--nspp-info-soft);
+    color: var(--nspp-info);
+    border-color: #cfe2f6;
+}
+
+.nspp-type-badge--personal {
+    background: var(--nspp-success-soft);
+    color: var(--nspp-success);
+    border-color: #c7ecda;
+}
+
+/* Floating badge variant used on the detail hero image */
+.nspp-project-card__media .nspp-type-badge {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(6px);
+    box-shadow: var(--nspp-shadow-sm);
+}
+
+/* ---- Detail page ---- */
+
+.nspp-project-hero {
+    border-radius: var(--nspp-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--nspp-shadow-md);
+    margin-bottom: 24px;
+    max-height: 380px;
+    background: linear-gradient(135deg, var(--nspp-primary-50), var(--nspp-primary-100));
+}
+
+.nspp-project-hero img {
+    width: 100%;
+    max-height: 380px;
+    object-fit: cover;
+    display: block;
+}
+
+.nspp-project-title {
+    font-size: 2.05rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    color: var(--nspp-ink);
+    margin: 12px 0 8px;
+}
+
+.nspp-project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    font-size: .87rem;
+    color: var(--nspp-muted);
+    margin-bottom: 24px;
+}
+
+.nspp-project-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nspp-prose {
+    color: var(--nspp-body);
+    font-size: .97rem;
+    line-height: 1.75;
+}
+
+.nspp-prose h5 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--nspp-ink);
+    margin: 26px 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--nspp-line-soft);
+}
+
+.nspp-prose p:last-child {
+    margin-bottom: 0;
+}
+
+/* Gallery */
+.nspp-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+}
+
+.nspp-gallery img {
+    height: 128px;
+    width: auto;
+    border-radius: var(--nspp-radius);
+    border: 1px solid var(--nspp-line);
+    box-shadow: var(--nspp-shadow-xs);
+    transition: transform .22s var(--nspp-ease), box-shadow .22s var(--nspp-ease);
+    cursor: zoom-in;
+}
+
+.nspp-gallery img:hover {
+    transform: scale(1.04);
+    box-shadow: var(--nspp-shadow-md);
+}
+
+/* Sticky sidebar column on the detail page */
+.nspp-project-aside {
+    position: sticky;
+    top: 20px;
+}
+
+.nspp-side-card {
+    background: var(--nspp-surface);
+    border: 1px solid var(--nspp-line-soft);
+    border-radius: var(--nspp-radius-lg);
+    box-shadow: var(--nspp-shadow-sm);
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.nspp-side-card__title {
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--nspp-muted);
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nspp-side-card__title i {
+    color: var(--nspp-accent);
+}
+
+/* Team member rows */
+.nspp-team-member {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--nspp-line-soft);
+}
+
+.nspp-team-member:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.nspp-team-member__avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--nspp-surface);
+    box-shadow: var(--nspp-shadow-xs);
+    background: var(--nspp-bg-soft);
+}
+
+/* Initials fallback when a student has no photo */
+.nspp-team-member__initials {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--nspp-primary-400), var(--nspp-primary));
+    color: #fff;
+    font-weight: 700;
+    font-size: .92rem;
+}
+
+.nspp-team-member__info {
+    flex: 1;
+    min-width: 0;
+}
+
+.nspp-team-member__name {
+    font-weight: 600;
+    font-size: .91rem;
+    color: var(--nspp-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nspp-team-member__sub {
+    font-size: .79rem;
+    color: var(--nspp-muted);
+}
+
+.nspp-team-member__actions {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+/* Inquiry form */
+.nspp-side-card .form-control {
+    border: 1px solid var(--nspp-line);
+    border-radius: var(--nspp-radius-sm);
+    font-size: .89rem;
+    padding: .5rem .75rem;
+    transition: border-color .18s var(--nspp-ease), box-shadow .18s var(--nspp-ease);
+}
+
+.nspp-side-card .form-control:focus {
+    border-color: var(--nspp-primary-400);
+    box-shadow: var(--nspp-ring);
+    outline: none;
+}
+
+.nspp-side-card .btn {
+    border-radius: var(--nspp-radius-sm);
+    font-weight: 600;
+}
+
+.nspp-link-list a {
+    display: block;
+    padding: 8px 0;
+    font-size: .89rem;
+    font-weight: 600;
+    color: var(--nspp-primary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--nspp-line-soft);
+    transition: color .16s var(--nspp-ease), padding-left .16s var(--nspp-ease);
+}
+
+.nspp-link-list a:last-child {
+    border-bottom: none;
+}
+
+.nspp-link-list a:hover {
+    color: var(--nspp-primary-dark);
+    padding-left: 5px;
+    text-decoration: none;
+}
+
+.nspp-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--nspp-body);
+    text-decoration: none;
+    margin-bottom: 18px;
+    transition: color .16s var(--nspp-ease), gap .16s var(--nspp-ease);
+}
+
+.nspp-back-link:hover {
+    color: var(--nspp-primary);
+    gap: 11px;
+    text-decoration: none;
+}
+
+/* Empty state */
+.nspp-empty-state {
+    text-align: center;
+    padding: 64px 24px;
+    background: var(--nspp-surface);
+    border: 1px dashed var(--nspp-line);
+    border-radius: var(--nspp-radius-lg);
+    color: var(--nspp-muted);
+}
+
+.nspp-empty-state i {
+    font-size: 2.6rem;
+    color: var(--nspp-primary-200);
+    margin-bottom: 14px;
+    display: block;
+}
+
+.nspp-empty-state h5 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--nspp-body);
+    margin-bottom: 6px;
+}
+
+.nspp-empty-state p {
+    font-size: .9rem;
+    margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 991.98px) {
+    #wrap.o_portal_wrap {
+        display: block;
+    }
+
+    .nspp-sidebar {
+        position: fixed;
+        top: 0;
+        left: -290px;
+        height: 100vh;
+        width: 268px;
+        z-index: 1050;
+        border-radius: 0;
+        border: none;
+        transition: left .28s var(--nspp-ease);
+        overflow-y: auto;
+    }
+
+    .nspp-sidebar.nspp-sidebar--open {
+        left: 0;
+        box-shadow: 6px 0 32px rgba(20, 33, 61, .28);
+    }
+
+    .nspp-project-aside {
+        position: static;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .nspp-cv-header__cover {
+        height: 116px;
+    }
+
+    .nspp-avatar-wrap,
+    .nspp-avatar-wrap img {
+        width: 92px;
+        height: 92px;
+    }
+
+    .nspp-avatar-wrap {
+        top: 70px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .nspp-cv-header__body {
+        padding: 52px 18px 20px;
+        text-align: center;
+        justify-content: center;
+    }
+
+    .nspp-cv-header__info h1 {
+        font-size: 1.4rem;
+    }
+
+    .nspp-stat-badges,
+    .nspp-social-icons {
+        justify-content: center;
+        margin-left: 0;
+    }
+
+    .nspp-cv-header .progress,
+    .nspp-cv-header__info > .mt-2 {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .nspp-public-hero {
+        padding: 40px 0 46px;
+    }
+
+    .nspp-public-hero h1 {
+        font-size: 1.75rem;
+    }
+
+    .nspp-filter-bar {
+        margin-top: -30px;
+    }
+
+    .nspp-project-title {
+        font-size: 1.5rem;
+    }
+
+    .nspp-card {
+        padding: 18px;
+    }
+
+    .nspp-entry-card {
+        flex-direction: column;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Motion & print
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .nspp-sidebar,
+    .nspp-sidebar__link,
+    .nspp-card,
+    .nspp-entry-card,
+    .nspp-project-card,
+    .nspp-project-card__media img,
+    .nspp-btn-primary,
+    .nspp-social-icons a,
+    .nspp-tag-chip,
+    .nspp-gallery img,
+    .nspp-back-link,
+    .nspp-link-list a,
+    .nspp-cv-header .progress-bar {
+        transition: none !important;
+    }
+
+    .nspp-project-card:hover,
+    .nspp-entry-card:hover,
+    .nspp-sidebar__link:hover,
+    .nspp-btn-primary:hover,
+    .nspp-social-icons a:hover,
+    .nspp-tag-chip:hover,
+    .nspp-gallery img:hover {
+        transform: none !important;
+    }
+}
+
+@media print {
+    .nspp-sidebar,
+    .nspp-topbar,
+    .nspp-filter-bar,
+    .nspp-back-link,
+    .nspp-side-card form {
+        display: none !important;
+    }
+
+    .nspp-card,
+    .nspp-project-card,
+    .nspp-side-card {
+        box-shadow: none;
+        border: 1px solid var(--nspp-line);
+        break-inside: avoid;
+    }
+}

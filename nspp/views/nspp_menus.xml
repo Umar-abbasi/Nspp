@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_nspp_root" name="NSPP" sequence="10"/>
+
+    <record id="action_nspp_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">nspp_dashboard</field>
+    </record>
+
+    <!-- Single menu entry for all four roles: the server (nspp.dashboard._get_role) resolves
+         which view to render from the caller's actual group membership, so NORIC — who
+         implies membership in all three other groups — doesn't see four duplicate entries. -->
+    <menuitem id="menu_nspp_dashboard" name="Dashboard" parent="menu_nspp_root"
+              action="action_nspp_dashboard" sequence="1"
+              groups="group_nspp_dsl,group_nspp_dou,group_nspp_higher_authority,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_students" name="Students" parent="menu_nspp_root"
+              action="action_nspp_student" sequence="10"
+              groups="group_nspp_employer,group_nspp_dou,group_nspp_higher_authority,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_faculty" name="Faculty" parent="menu_nspp_root"
+              action="action_nspp_faculty" sequence="20"
+              groups="group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_employers" name="Employers" parent="menu_nspp_root"
+              action="action_nspp_employer" sequence="30"
+              groups="group_nspp_employer,group_nspp_dou,group_nspp_higher_authority,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_alumni" name="Alumni" parent="menu_nspp_root"
+              action="action_nspp_alumni" sequence="40"
+              groups="group_nspp_alumni,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_sessions" name="Sessions / Workshops" parent="menu_nspp_root"
+              action="action_nspp_session" sequence="50"
+              groups="group_nspp_dsl,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_session_registrations" name="Session Registrations" parent="menu_nspp_root"
+              action="action_nspp_session_registration" sequence="55"
+              groups="group_nspp_dsl,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_projects" name="Projects" parent="menu_nspp_root"
+              action="action_nspp_project" sequence="60"
+              groups="group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_project_inquiries" name="Project Inquiries" parent="menu_nspp_root"
+              action="action_nspp_project_inquiry" sequence="65"
+              groups="group_nspp_employer,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_cvs" name="Student CVs" parent="menu_nspp_root"
+              action="action_nspp_student_cv" sequence="70"
+              groups="group_nspp_dou,group_nspp_higher_authority,group_nspp_employer,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_notifications" name="Notifications" parent="menu_nspp_root"
+              action="action_nspp_notification" sequence="80"/>
+
+    <menuitem id="menu_nspp_handover_requests" name="Handover Requests" parent="menu_nspp_root"
+              action="action_nspp_faculty_handover_request" sequence="85"
+              groups="group_nspp_noric"/>
+
+    <!-- Pending Validation queues -->
+    <menuitem id="menu_nspp_pending" name="Pending Validation" parent="menu_nspp_root" sequence="87"
+              groups="group_nspp_noric"/>
+    <record id="action_nspp_pending_students" model="ir.actions.act_window">
+        <field name="name">Pending Students</field>
+        <field name="res_model">nspp.student</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_validated', '=', False)]</field>
+    </record>
+    <menuitem id="menu_nspp_pending_students" name="Students" parent="menu_nspp_pending"
+              action="action_nspp_pending_students" sequence="10" groups="group_nspp_noric"/>
+    <record id="action_nspp_pending_faculty" model="ir.actions.act_window">
+        <field name="name">Pending Faculty</field>
+        <field name="res_model">nspp.faculty</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_validated', '=', False)]</field>
+    </record>
+    <menuitem id="menu_nspp_pending_faculty" name="Faculty" parent="menu_nspp_pending"
+              action="action_nspp_pending_faculty" sequence="20" groups="group_nspp_noric"/>
+    <record id="action_nspp_pending_employers" model="ir.actions.act_window">
+        <field name="name">Pending Employers</field>
+        <field name="res_model">nspp.employer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_validated', '=', False)]</field>
+    </record>
+    <menuitem id="menu_nspp_pending_employers" name="Employers" parent="menu_nspp_pending"
+              action="action_nspp_pending_employers" sequence="30" groups="group_nspp_noric"/>
+    <record id="action_nspp_pending_alumni" model="ir.actions.act_window">
+        <field name="name">Pending Alumni</field>
+        <field name="res_model">nspp.alumni</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_validated', '=', False)]</field>
+    </record>
+    <menuitem id="menu_nspp_pending_alumni" name="Alumni" parent="menu_nspp_pending"
+              action="action_nspp_pending_alumni" sequence="40" groups="group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_broadcast" name="Broadcast Announcement" parent="menu_nspp_root"
+              action="action_nspp_broadcast_wizard" sequence="88" groups="group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_placement_report" name="Placement Report" parent="menu_nspp_root"
+              action="action_nspp_placement_report" sequence="89"
+              groups="group_nspp_dou,group_nspp_higher_authority,group_nspp_noric"/>
+
+    <record id="action_nspp_students_export" model="ir.actions.act_url">
+        <field name="name">Export Student Status (CSV)</field>
+        <field name="url">/nspp/students/export.csv</field>
+        <field name="target">self</field>
+    </record>
+    <menuitem id="menu_nspp_students_export" name="Export Student Status" parent="menu_nspp_root"
+              action="action_nspp_students_export" sequence="89"
+              groups="group_nspp_dou,group_nspp_higher_authority,group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_audit_log" name="Audit Log" parent="menu_nspp_root"
+              action="action_nspp_audit_log" sequence="95" groups="group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_access_review" name="Access Review" parent="menu_nspp_root"
+              action="action_nspp_access_review" sequence="96" groups="group_nspp_noric"/>
+
+    <menuitem id="menu_nspp_config" name="Configuration" parent="menu_nspp_root" sequence="90"
+              groups="group_nspp_noric"/>
+    <menuitem id="menu_nspp_config_discipline" name="Disciplines" parent="menu_nspp_config"
+              action="action_nspp_discipline" sequence="10" groups="group_nspp_noric"/>
+    <menuitem id="menu_nspp_config_category" name="Categories" parent="menu_nspp_config"
+              action="action_nspp_category" sequence="20" groups="group_nspp_noric"/>
+    <menuitem id="menu_nspp_config_institute" name="Institutes" parent="menu_nspp_config"
+              action="action_nspp_institute" sequence="25" groups="group_nspp_noric"/>
+    <menuitem id="menu_nspp_config_degree_type" name="Degree Types" parent="menu_nspp_config"
+              action="action_nspp_degree_type" sequence="26" groups="group_nspp_noric"/>
+    <menuitem id="menu_nspp_config_create_login" name="Create Login" parent="menu_nspp_config"
+              action="action_nspp_create_login_wizard" sequence="30" groups="group_nspp_noric"/>
+    <menuitem id="menu_nspp_config_bulk_upload" name="Bulk Student Upload" parent="menu_nspp_config"
+              action="action_nspp_bulk_student_upload_wizard" sequence="35" groups="group_nspp_noric"/>
+</odoo>

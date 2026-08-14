@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="nspp.Dashboard">
+        <div class="nspp-dash">
+            <div class="nspp-dash__header">
+                <div class="nspp-dash__header-text">
+                    <h2><i class="fa fa-graduation-cap"/> NSPP Dashboard</h2>
+                    <p>
+                        <t t-if="role === 'noric'">NUTECH Students Placement Portal — overview</t>
+                        <t t-elif="role === 'dou'">DoU — selection status &amp; feedback review</t>
+                        <t t-elif="role === 'dsl'">DSL — sessions &amp; workshop feedback</t>
+                        <t t-elif="role === 'higher_authority'">Higher Authority — executive summary</t>
+                    </p>
+                </div>
+                <div class="nspp-dash__filters" t-if="role === 'noric' or role === 'dsl'">
+                    <select t-if="role === 'noric' &amp;&amp; state.data" class="nspp-filter-input"
+                            t-on-change="(ev) => this.onFilterChange('discipline_id', ev)">
+                        <option value="">All Disciplines</option>
+                        <t t-foreach="state.data.disciplines" t-as="d" t-key="d.id">
+                            <option t-att-value="d.id" t-att-selected="state.filters.discipline_id == d.id">
+                                <t t-esc="d.name"/>
+                            </option>
+                        </t>
+                    </select>
+                    <input type="date" class="nspp-filter-input" t-att-value="state.filters.date_from"
+                           t-on-change="(ev) => this.onFilterChange('date_from', ev)"/>
+                    <span class="nspp-filter-sep">to</span>
+                    <input type="date" class="nspp-filter-input" t-att-value="state.filters.date_to"
+                           t-on-change="(ev) => this.onFilterChange('date_to', ev)"/>
+                    <button class="btn btn-sm btn-outline-secondary" t-on-click="resetFilters">Reset</button>
+                </div>
+            </div>
+
+            <div t-if="state.loading" class="nspp-dash__loading">
+                <i class="fa fa-circle-o-notch fa-spin"/> Loading dashboard…
+            </div>
+
+            <t t-if="!state.loading">
+                <t t-set="d" t-value="state.data"/>
+
+                <!-- =============== NORIC: full dashboard =============== -->
+                <t t-if="role === 'noric'">
+                    <div class="nspp-dash__kpis">
+                        <div class="nspp-kpi nspp-kpi--blue" t-on-click="() => this.openStudents([['state','=','student']])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-user-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_students"/></div>
+                                <div class="nspp-kpi__label">Active Students</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--purple" t-on-click="() => this.openModel('nspp.alumni', 'Alumni')">
+                            <div class="nspp-kpi__icon"><i class="fa fa-users"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_alumni"/></div>
+                                <div class="nspp-kpi__label">Alumni</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--teal" t-on-click="() => this.openModel('nspp.faculty', 'Faculty')">
+                            <div class="nspp-kpi__icon"><i class="fa fa-chalkboard-teacher"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_faculty"/></div>
+                                <div class="nspp-kpi__label">Faculty</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--orange" t-on-click="() => this.openModel('nspp.employer', 'Employers')">
+                            <div class="nspp-kpi__icon"><i class="fa fa-building-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_employers"/></div>
+                                <div class="nspp-kpi__label">Employers</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--green" t-on-click="() => this.openModel('nspp.session', 'Sessions')">
+                            <div class="nspp-kpi__icon"><i class="fa fa-calendar-check-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_sessions"/></div>
+                                <div class="nspp-kpi__label">Sessions / Workshops</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--red" t-on-click="() => this.openStudents([['is_validated','=',false]])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-exclamation-triangle"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.pending_validations"/></div>
+                                <div class="nspp-kpi__label">Pending Validations</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--pink">
+                            <div class="nspp-kpi__icon"><i class="fa fa-percent"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.placement_rate"/>%</div>
+                                <div class="nspp-kpi__label">Placement Rate</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nspp-dash__grid">
+                        <div class="nspp-card">
+                            <div class="nspp-card__title"><i class="fa fa-briefcase"/> Employment Status</div>
+                            <div class="nspp-bars">
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Employed</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--green"
+                                             t-attf-style="width: {{ pct(d.employment_status.employed, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.employed"/></span>
+                                </div>
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Self Employed</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--blue"
+                                             t-attf-style="width: {{ pct(d.employment_status.self_employed, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.self_employed"/></span>
+                                </div>
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Unemployed</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--gray"
+                                             t-attf-style="width: {{ pct(d.employment_status.unemployed, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.unemployed"/></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-card">
+                            <div class="nspp-card__title"><i class="fa fa-handshake-o"/> Interview Outcomes</div>
+                            <div class="nspp-donut-wrap">
+                                <div class="nspp-donut"
+                                     t-attf-style="--pct: {{ pct(d.interview_status.successful, (d.interview_status.successful + d.interview_status.pending) || 1) }}">
+                                    <div class="nspp-donut__hole">
+                                        <span class="nspp-donut__num"><t t-esc="d.interview_status.successful"/></span>
+                                        <span class="nspp-donut__lbl">Successful</span>
+                                    </div>
+                                </div>
+                                <div class="nspp-donut-legend">
+                                    <div><span class="nspp-dot nspp-dot--green"/> Successful: <b><t t-esc="d.interview_status.successful"/></b></div>
+                                    <div><span class="nspp-dot nspp-dot--amber"/> Pending: <b><t t-esc="d.interview_status.pending"/></b></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-card nspp-card--wide">
+                            <div class="nspp-card__title"><i class="fa fa-graduation-cap"/> Students by Discipline</div>
+                            <div class="nspp-cols" t-if="d.by_discipline.length">
+                                <t t-foreach="d.by_discipline" t-as="row" t-key="row.name">
+                                    <div class="nspp-col" t-on-click="() => this.openStudents([['discipline_id.name','=',row.name]])">
+                                        <div class="nspp-col__bar-wrap">
+                                            <div class="nspp-col__bar"
+                                                 t-attf-style="height: {{ pct(row.count, d.by_discipline[0].count) }}%"/>
+                                        </div>
+                                        <div class="nspp-col__value"><t t-esc="row.count"/></div>
+                                        <div class="nspp-col__label" t-esc="row.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="nspp-empty" t-else="">No discipline data yet.</div>
+                        </div>
+
+                        <div class="nspp-card nspp-card--wide" t-if="d.monthly_registrations">
+                            <div class="nspp-card__title"><i class="fa fa-line-chart"/> Student Sign-ups (last 6 months)</div>
+                            <div class="nspp-cols nspp-cols--trend" t-if="d.monthly_registrations.length">
+                                <t t-foreach="d.monthly_registrations" t-as="row" t-key="row.label">
+                                    <div class="nspp-col">
+                                        <div class="nspp-col__bar-wrap">
+                                            <div class="nspp-col__bar nspp-col__bar--trend"
+                                                 t-attf-style="height: {{ pct(row.count, d.max_monthly) }}%"/>
+                                        </div>
+                                        <div class="nspp-col__value"><t t-esc="row.count"/></div>
+                                        <div class="nspp-col__label" t-esc="row.label"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="nspp-empty" t-else="">No sign-up data yet.</div>
+                        </div>
+
+                        <div class="nspp-card">
+                            <div class="nspp-card__title"><i class="fa fa-calendar-o"/> Recent Sessions</div>
+                            <table class="nspp-table" t-if="d.recent_sessions.length">
+                                <tr t-foreach="d.recent_sessions" t-as="s" t-key="s.name">
+                                    <td class="nspp-table__main">
+                                        <div class="nspp-table__title" t-esc="s.name"/>
+                                        <div class="nspp-table__sub" t-esc="s.date"/>
+                                    </td>
+                                    <td class="nspp-table__badge"><span class="nspp-badge"><t t-esc="s.registrations"/> regs</span></td>
+                                </tr>
+                            </table>
+                            <div class="nspp-empty" t-else="">No sessions recorded yet.</div>
+                        </div>
+
+                        <div class="nspp-card nspp-card--wide">
+                            <div class="nspp-card__title"><i class="fa fa-id-card-o"/> Recently Added Students</div>
+                            <table class="nspp-table" t-if="d.recent_students.length">
+                                <tr t-foreach="d.recent_students" t-as="s" t-key="s.name">
+                                    <td class="nspp-table__main">
+                                        <div class="nspp-table__title" t-esc="s.name"/>
+                                        <div class="nspp-table__sub" t-esc="s.discipline"/>
+                                    </td>
+                                    <td>
+                                        <span t-attf-class="nspp-tag nspp-tag--{{ s.employment_status }}" t-esc="s.employment_status"/>
+                                    </td>
+                                    <td class="nspp-table__badge">
+                                        <span t-if="s.is_validated" class="nspp-badge nspp-badge--green"><i class="fa fa-check"/> Validated</span>
+                                        <span t-else="" class="nspp-badge nspp-badge--amber"><i class="fa fa-clock-o"/> Pending</span>
+                                    </td>
+                                </tr>
+                            </table>
+                            <div class="nspp-empty" t-else="">No students yet.</div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- =============== DoU: selection &amp; feedback review =============== -->
+                <t t-if="role === 'dou'">
+                    <div class="nspp-dash__kpis">
+                        <div class="nspp-kpi nspp-kpi--blue" t-on-click="() => this.openStudents([])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-user-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_students"/></div>
+                                <div class="nspp-kpi__label">Active Students</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--green" t-on-click="() => this.openStudents([['interview_status','=','successful']])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-check-circle"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.interview_successful"/></div>
+                                <div class="nspp-kpi__label">Selected</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--amber" t-on-click="() => this.openStudents([['interview_status','=','pending']])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-clock-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.interview_pending"/></div>
+                                <div class="nspp-kpi__label">Interview Pending</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--red" t-on-click="() => this.openStudents([['feedback','!=',false],['dou_comment','=',false]])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-comment-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.awaiting_comment"/></div>
+                                <div class="nspp-kpi__label">Awaiting Your Comment</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nspp-dash__grid">
+                        <div class="nspp-card">
+                            <div class="nspp-card__title"><i class="fa fa-handshake-o"/> Interview Outcomes</div>
+                            <div class="nspp-donut-wrap">
+                                <div class="nspp-donut"
+                                     t-attf-style="--pct: {{ pct(d.interview_status.successful, (d.interview_status.successful + d.interview_status.pending) || 1) }}">
+                                    <div class="nspp-donut__hole">
+                                        <span class="nspp-donut__num"><t t-esc="d.interview_status.successful"/></span>
+                                        <span class="nspp-donut__lbl">Successful</span>
+                                    </div>
+                                </div>
+                                <div class="nspp-donut-legend">
+                                    <div><span class="nspp-dot nspp-dot--green"/> Successful: <b><t t-esc="d.interview_status.successful"/></b></div>
+                                    <div><span class="nspp-dot nspp-dot--amber"/> Pending: <b><t t-esc="d.interview_status.pending"/></b></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-card nspp-card--wide">
+                            <div class="nspp-card__title"><i class="fa fa-comment-o"/> Students Awaiting DoU Comment</div>
+                            <table class="nspp-table" t-if="d.students_needing_comment.length">
+                                <tr t-foreach="d.students_needing_comment" t-as="s" t-key="s.id"
+                                    class="nspp-table__clickable" t-on-click="() => this.openRecord('nspp.student', s.id)">
+                                    <td class="nspp-table__main">
+                                        <div class="nspp-table__title" t-esc="s.name"/>
+                                        <div class="nspp-table__sub" t-esc="s.employer"/>
+                                    </td>
+                                    <td class="nspp-table__badge"><span class="nspp-badge nspp-badge--amber">Open</span></td>
+                                </tr>
+                            </table>
+                            <div class="nspp-empty" t-else="">Nothing awaiting comment right now.</div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- =============== DSL: sessions &amp; feedback =============== -->
+                <t t-if="role === 'dsl'">
+                    <div class="nspp-dash__kpis">
+                        <div class="nspp-kpi nspp-kpi--green" t-on-click="() => this.openModel('nspp.session', 'Sessions')">
+                            <div class="nspp-kpi__icon"><i class="fa fa-calendar-check-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_sessions"/></div>
+                                <div class="nspp-kpi__label">Sessions / Workshops</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--blue" t-on-click="() => this.openModel('nspp.session.registration', 'Registrations')">
+                            <div class="nspp-kpi__icon"><i class="fa fa-users"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_registrations"/></div>
+                                <div class="nspp-kpi__label">Total Registrations</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--teal" t-on-click="() => this.openModel('nspp.session.registration', 'Feedback Given', [['has_feedback','=',true]])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-check-circle"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.feedback_given"/></div>
+                                <div class="nspp-kpi__label">Feedback Given</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--red" t-on-click="() => this.openModel('nspp.session.registration', 'Awaiting Feedback', [['has_feedback','=',false]])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-exclamation-triangle"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.feedback_missing"/></div>
+                                <div class="nspp-kpi__label">Awaiting Feedback</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nspp-dash__grid">
+                        <div class="nspp-card">
+                            <div class="nspp-card__title"><i class="fa fa-pie-chart"/> Feedback Completion</div>
+                            <div class="nspp-donut-wrap">
+                                <div class="nspp-donut" t-attf-style="--pct: {{ d.feedback_completion_pct }}">
+                                    <div class="nspp-donut__hole">
+                                        <span class="nspp-donut__num"><t t-esc="d.feedback_completion_pct"/>%</span>
+                                        <span class="nspp-donut__lbl">Complete</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-card">
+                            <div class="nspp-card__title"><i class="fa fa-calendar-o"/> Recent Sessions</div>
+                            <table class="nspp-table" t-if="d.recent_sessions.length">
+                                <tr t-foreach="d.recent_sessions" t-as="s" t-key="s.name">
+                                    <td class="nspp-table__main">
+                                        <div class="nspp-table__title" t-esc="s.name"/>
+                                        <div class="nspp-table__sub" t-esc="s.date"/>
+                                    </td>
+                                    <td class="nspp-table__badge"><span class="nspp-badge"><t t-esc="s.registrations"/> regs</span></td>
+                                </tr>
+                            </table>
+                            <div class="nspp-empty" t-else="">No sessions recorded yet.</div>
+                        </div>
+
+                        <div class="nspp-card nspp-card--wide">
+                            <div class="nspp-card__title"><i class="fa fa-exclamation-triangle"/> Awaiting Feedback</div>
+                            <table class="nspp-table" t-if="d.sessions_awaiting_feedback.length">
+                                <tr t-foreach="d.sessions_awaiting_feedback" t-as="r" t-key="r.session + r.student">
+                                    <td class="nspp-table__main">
+                                        <div class="nspp-table__title" t-esc="r.session"/>
+                                        <div class="nspp-table__sub"><t t-esc="r.student"/> · Registered by <t t-esc="r.faculty"/></div>
+                                    </td>
+                                </tr>
+                            </table>
+                            <div class="nspp-empty" t-else="">All feedback is complete.</div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- =============== Higher Authority: executive summary =============== -->
+                <t t-if="role === 'higher_authority'">
+                    <div class="nspp-dash__kpis">
+                        <div class="nspp-kpi nspp-kpi--blue" t-on-click="() => this.openStudents([['state','=','student']])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-user-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_students"/></div>
+                                <div class="nspp-kpi__label">Active Students</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--purple" t-on-click="() => this.openModel('nspp.alumni', 'Alumni')">
+                            <div class="nspp-kpi__icon"><i class="fa fa-users"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_alumni"/></div>
+                                <div class="nspp-kpi__label">Alumni</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--orange" t-on-click="() => this.openModel('nspp.employer', 'Employers')">
+                            <div class="nspp-kpi__icon"><i class="fa fa-building-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.total_employers"/></div>
+                                <div class="nspp-kpi__label">Employers</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--pink">
+                            <div class="nspp-kpi__icon"><i class="fa fa-percent"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.placement_rate"/>%</div>
+                                <div class="nspp-kpi__label">Placement Rate</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nspp-dash__grid">
+                        <div class="nspp-card">
+                            <div class="nspp-card__title"><i class="fa fa-briefcase"/> Employment Status</div>
+                            <div class="nspp-bars">
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Employed</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--green"
+                                             t-attf-style="width: {{ pct(d.employment_status.employed, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.employed"/></span>
+                                </div>
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Self Employed</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--blue"
+                                             t-attf-style="width: {{ pct(d.employment_status.self_employed, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.self_employed"/></span>
+                                </div>
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Unemployed</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--gray"
+                                             t-attf-style="width: {{ pct(d.employment_status.unemployed, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.unemployed"/></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-card">
+                            <div class="nspp-card__title"><i class="fa fa-handshake-o"/> Interview Outcomes</div>
+                            <div class="nspp-donut-wrap">
+                                <div class="nspp-donut"
+                                     t-attf-style="--pct: {{ pct(d.interview_status.successful, (d.interview_status.successful + d.interview_status.pending) || 1) }}">
+                                    <div class="nspp-donut__hole">
+                                        <span class="nspp-donut__num"><t t-esc="d.interview_status.successful"/></span>
+                                        <span class="nspp-donut__lbl">Successful</span>
+                                    </div>
+                                </div>
+                                <div class="nspp-donut-legend">
+                                    <div><span class="nspp-dot nspp-dot--green"/> Successful: <b><t t-esc="d.interview_status.successful"/></b></div>
+                                    <div><span class="nspp-dot nspp-dot--amber"/> Pending: <b><t t-esc="d.interview_status.pending"/></b></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-card nspp-card--wide">
+                            <div class="nspp-card__title"><i class="fa fa-graduation-cap"/> Students by Discipline</div>
+                            <div class="nspp-cols" t-if="d.by_discipline.length">
+                                <t t-foreach="d.by_discipline" t-as="row" t-key="row.name">
+                                    <div class="nspp-col">
+                                        <div class="nspp-col__bar-wrap">
+                                            <div class="nspp-col__bar"
+                                                 t-attf-style="height: {{ pct(row.count, d.by_discipline[0].count) }}%"/>
+                                        </div>
+                                        <div class="nspp-col__value"><t t-esc="row.count"/></div>
+                                        <div class="nspp-col__label" t-esc="row.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="nspp-empty" t-else="">No discipline data yet.</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </div>
+    </t>
+
+</templates>

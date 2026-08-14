@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Students only ever see/edit their own record -->
+    <record id="rule_nspp_student_own" model="ir.rule">
+        <field name="name">Student: own record only</field>
+        <field name="model_id" ref="model_nspp_student"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Alumni: read/write their own originating student record (state='alumni' by then) —
+         this is how an unemployed alumnus reuses the student CV builder / job-application flow
+         without duplicating that machinery onto nspp.alumni -->
+    <record id="rule_nspp_student_alumni_own" model="ir.rule">
+        <field name="name">Alumni: own originating student record only</field>
+        <field name="model_id" ref="model_nspp_student"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('alumni_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Faculty only see/edit students they advise -->
+    <record id="rule_nspp_student_faculty" model="ir.rule">
+        <field name="name">Faculty: advised students only</field>
+        <field name="model_id" ref="model_nspp_student"/>
+        <field name="groups" eval="[(4, ref('group_nspp_faculty'))]"/>
+        <field name="domain_force">[('advisor_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Employers see validated current students, plus alumni who are still job-hunting
+         (their original nspp.student record lives on with state='alumni' after graduation;
+         only unemployed alumni are surfaced so employers aren't shown people already placed) -->
+    <record id="rule_nspp_student_employer" model="ir.rule">
+        <field name="name">Employer: validated candidates only</field>
+        <field name="model_id" ref="model_nspp_student"/>
+        <field name="groups" eval="[(4, ref('group_nspp_employer'))]"/>
+        <field name="domain_force">[('is_validated', '=', True), '|', ('state', '=', 'student'), '&amp;', ('state', '=', 'alumni'), ('employment_status', '=', 'unemployed')]</field>
+    </record>
+
+    <!-- DoU, Higher Authority, NORIC see every student (full oversight, matches old dashboards) -->
+    <record id="rule_nspp_student_dou" model="ir.rule">
+        <field name="name">DoU: all students</field>
+        <field name="model_id" ref="model_nspp_student"/>
+        <field name="groups" eval="[(4, ref('group_nspp_dou'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_nspp_student_higher" model="ir.rule">
+        <field name="name">Higher Authority: all students</field>
+        <field name="model_id" ref="model_nspp_student"/>
+        <field name="groups" eval="[(4, ref('group_nspp_higher_authority'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_nspp_student_noric" model="ir.rule">
+        <field name="name">NORIC: all students</field>
+        <field name="model_id" ref="model_nspp_student"/>
+        <field name="groups" eval="[(4, ref('group_nspp_noric'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Faculty: only own profile -->
+    <record id="rule_nspp_faculty_own" model="ir.rule">
+        <field name="name">Faculty: own profile only</field>
+        <field name="model_id" ref="model_nspp_faculty"/>
+        <field name="groups" eval="[(4, ref('group_nspp_faculty'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Employer: only own profile -->
+    <record id="rule_nspp_employer_own" model="ir.rule">
+        <field name="name">Employer: own profile only</field>
+        <field name="model_id" ref="model_nspp_employer"/>
+        <field name="groups" eval="[(4, ref('group_nspp_employer'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Alumni: only own profile -->
+    <record id="rule_nspp_alumni_own" model="ir.rule">
+        <field name="name">Alumni: own profile only</field>
+        <field name="model_id" ref="model_nspp_alumni"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Student: own projects/CV only (student-editable lines) -->
+    <record id="rule_nspp_project_student" model="ir.rule">
+        <field name="name">Student: own or team projects only</field>
+        <field name="model_id" ref="model_nspp_project"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_ids.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_student_cv_student" model="ir.rule">
+        <field name="name">Student: own CVs only</field>
+        <field name="model_id" ref="model_nspp_student_cv"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_work_experience_student" model="ir.rule">
+        <field name="name">Student: own work experience only</field>
+        <field name="model_id" ref="model_nspp_student_work_experience"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_language_student" model="ir.rule">
+        <field name="name">Student: own languages only</field>
+        <field name="model_id" ref="model_nspp_student_language"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_session_registration_student" model="ir.rule">
+        <field name="name">Student: own session registrations only</field>
+        <field name="model_id" ref="model_nspp_session_registration"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_certificate_student" model="ir.rule">
+        <field name="name">Student: own certificates only</field>
+        <field name="model_id" ref="model_nspp_student_certificate"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_education_student" model="ir.rule">
+        <field name="name">Student: own education history only</field>
+        <field name="model_id" ref="model_nspp_student_education"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_skill_student" model="ir.rule">
+        <field name="name">Student: own technical skills only</field>
+        <field name="model_id" ref="model_nspp_student_skill"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Alumni: own projects/CV/etc only, reusing the CV-builder child models via the
+         alumni_id reverse link (student.user_id is cleared on graduation, so these traverse
+         through nspp.alumni instead of the direct user_id used by the student-group rules) -->
+    <record id="rule_nspp_project_alumni" model="ir.rule">
+        <field name="name">Alumni: own or team projects only</field>
+        <field name="model_id" ref="model_nspp_project"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_ids.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_student_cv_alumni" model="ir.rule">
+        <field name="name">Alumni: own CVs only</field>
+        <field name="model_id" ref="model_nspp_student_cv"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_id.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_work_experience_alumni" model="ir.rule">
+        <field name="name">Alumni: own work experience only</field>
+        <field name="model_id" ref="model_nspp_student_work_experience"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_id.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_language_alumni" model="ir.rule">
+        <field name="name">Alumni: own languages only</field>
+        <field name="model_id" ref="model_nspp_student_language"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_id.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_certificate_alumni" model="ir.rule">
+        <field name="name">Alumni: own certificates only</field>
+        <field name="model_id" ref="model_nspp_student_certificate"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_id.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_education_alumni" model="ir.rule">
+        <field name="name">Alumni: own education history only</field>
+        <field name="model_id" ref="model_nspp_student_education"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_id.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_skill_alumni" model="ir.rule">
+        <field name="name">Alumni: own technical skills only</field>
+        <field name="model_id" ref="model_nspp_student_skill"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_id.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Faculty: sessions are NORIC-managed; faculty just read the list to register students into them -->
+    <record id="rule_nspp_session_registration_faculty" model="ir.rule">
+        <field name="name">Faculty: own session registrations only</field>
+        <field name="model_id" ref="model_nspp_session_registration"/>
+        <field name="groups" eval="[(4, ref('group_nspp_faculty'))]"/>
+        <field name="domain_force">[('faculty_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Notifications: users only see notifications addressed to them personally or to a group they belong to -->
+    <record id="rule_nspp_notification_own" model="ir.rule">
+        <field name="name">Notification: addressed to me</field>
+        <field name="model_id" ref="model_nspp_notification"/>
+        <field name="groups" eval="[(4, ref('base.group_user')), (4, ref('group_nspp_student')), (4, ref('group_nspp_alumni')), (4, ref('group_nspp_faculty'))]"/>
+        <field name="domain_force">['|', '|', ('receiver_user_id', '=', user.id), ('receiver_group_id', 'in', user.all_group_ids.ids), ('sender_user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Advisor <-> student messaging: each side only sees threads on their own relationship -->
+    <record id="rule_nspp_student_message_student" model="ir.rule">
+        <field name="name">Student: own advisor messages only</field>
+        <field name="model_id" ref="model_nspp_student_message"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_student_message_alumni" model="ir.rule">
+        <field name="name">Alumni: own advisor messages only</field>
+        <field name="model_id" ref="model_nspp_student_message"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_id.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_student_message_faculty" model="ir.rule">
+        <field name="name">Faculty: messages with advised students only</field>
+        <field name="model_id" ref="model_nspp_student_message"/>
+        <field name="groups" eval="[(4, ref('group_nspp_faculty'))]"/>
+        <field name="domain_force">[('student_id.advisor_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Alumni self-service extras: career timeline / give-back log / success stories / job
+         referrals / event RSVPs, each scoped to the alumnus's own records only -->
+    <record id="rule_nspp_alumni_career_own" model="ir.rule">
+        <field name="name">Alumni: own career timeline only</field>
+        <field name="model_id" ref="model_nspp_alumni_career"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_alumni_engagement_own" model="ir.rule">
+        <field name="name">Alumni: own give-back log only</field>
+        <field name="model_id" ref="model_nspp_alumni_engagement"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_alumni_story_own" model="ir.rule">
+        <field name="name">Alumni: own success stories only</field>
+        <field name="model_id" ref="model_nspp_alumni_story"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_alumni_job_post_own" model="ir.rule">
+        <field name="name">Alumni: own job referrals only</field>
+        <field name="model_id" ref="model_nspp_alumni_job_post"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('alumni_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_alumni_event_rsvp_own" model="ir.rule">
+        <field name="name">Alumni: own event RSVPs only</field>
+        <field name="model_id" ref="model_nspp_alumni_event_rsvp"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('alumni_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Public project showcase: employers only see inquiries addressed to their own account
+         (anonymous inquiries with no employer_id are handled by NORIC only, via sudo() in the
+         controller and full NORIC access below) -->
+    <record id="rule_nspp_project_inquiry_employer" model="ir.rule">
+        <field name="name">Employer: own inquiries only</field>
+        <field name="model_id" ref="model_nspp_project_inquiry"/>
+        <field name="groups" eval="[(4, ref('group_nspp_employer'))]"/>
+        <field name="domain_force">[('employer_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Faculty office hours: faculty manage their own slots; a student may only see/book
+         slots belonging to their own advisor -->
+    <record id="rule_nspp_office_slot_faculty" model="ir.rule">
+        <field name="name">Faculty: own office hour slots only</field>
+        <field name="model_id" ref="model_nspp_faculty_office_slot"/>
+        <field name="groups" eval="[(4, ref('group_nspp_faculty'))]"/>
+        <field name="domain_force">[('faculty_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_nspp_office_slot_student" model="ir.rule">
+        <field name="name">Student: slots of their own advisor only</field>
+        <field name="model_id" ref="model_nspp_faculty_office_slot"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('faculty_id.student_ids.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Handover requests: faculty see/create only their own outgoing requests -->
+    <record id="rule_nspp_handover_request_faculty" model="ir.rule">
+        <field name="name">Faculty: own handover requests only</field>
+        <field name="model_id" ref="model_nspp_faculty_handover_request"/>
+        <field name="groups" eval="[(4, ref('group_nspp_faculty'))]"/>
+        <field name="domain_force">[('from_faculty_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- Alumni: own session registrations only (student-group rule above doesn't cover them since
+         their login moved to nspp.alumni on graduation; mirrors rule_nspp_session_registration_student) -->
+    <record id="rule_nspp_session_registration_alumni" model="ir.rule">
+        <field name="name">Alumni: own session registrations only</field>
+        <field name="model_id" ref="model_nspp_session_registration"/>
+        <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
+        <field name="domain_force">[('student_id.alumni_id.user_id', '=', user.id)]</field>
+    </record>
+</odoo>

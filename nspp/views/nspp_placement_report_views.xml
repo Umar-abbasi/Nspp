@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_placement_report_pivot" model="ir.ui.view">
+        <field name="name">nspp.placement.report.pivot</field>
+        <field name="model">nspp.student</field>
+        <field name="arch" type="xml">
+            <pivot string="Placement Report">
+                <field name="discipline_id" type="row"/>
+                <field name="employment_status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_nspp_placement_report_graph" model="ir.ui.view">
+        <field name="name">nspp.placement.report.graph</field>
+        <field name="model">nspp.student</field>
+        <field name="arch" type="xml">
+            <graph string="Placement Report" type="bar" stacked="1">
+                <field name="discipline_id" type="row"/>
+                <field name="employment_status" type="col"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_nspp_placement_report" model="ir.actions.act_window">
+        <field name="name">Placement Report</field>
+        <field name="res_model">nspp.student</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="domain">[('state', '=', 'alumni')]</field>
+    </record>
+</odoo>

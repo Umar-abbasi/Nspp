@@ -1,0 +1,2073 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Password-change nudge banner, shown on every portal page while the flag is set -->
+    <template id="portal_layout_password_banner" inherit_id="portal.portal_layout" priority="20">
+        <xpath expr="//div[@id='wrap']" position="before">
+            <div t-if="nspp_must_change_password" class="container mt-3">
+                <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
+                    <span>You are still using your default password. Please change it now.</span>
+                    <a href="/my/security" class="btn btn-sm btn-warning">Change Password</a>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- NORIC-set deadline banner (ir.config_parameter nspp.profile_deadline_date / _message) -->
+    <template id="portal_layout_deadline_banner" inherit_id="portal.portal_layout" priority="21">
+        <xpath expr="//div[@id='wrap']" position="before">
+            <div t-if="profile_deadline_date and portal_role in ('student', 'alumni')" class="container mt-3">
+                <div class="alert alert-info" role="alert">
+                    <i class="fa fa-clock-o me-1"/>
+                    <t t-esc="profile_deadline_message or 'Complete your profile before the deadline:'"/>
+                    <strong class="ms-1" t-esc="profile_deadline_date"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Slim top bar: sidebar toggle (mobile only) + account dropdown. Main navigation lives in the sidebar. -->
+    <template id="portal_frontend_navbar_nspp" inherit_id="portal.frontend_layout">
+        <xpath expr="//nav[hasclass('navbar-expand')]" position="replace">
+            <nav class="navbar navbar-expand navbar-dark nspp-topbar">
+                <div class="container d-flex align-items-center">
+                    <button class="btn nspp-sidebar-toggle d-lg-none" type="button" id="nsppSidebarToggle" aria-label="Toggle menu">
+                        <i class="fa fa-bars"/>
+                    </button>
+                    <a href="/my/profile" class="navbar-brand d-flex align-items-center gap-2 d-lg-none ms-2">
+                        <i class="fa fa-graduation-cap"/>
+                        <span>NSPP</span>
+                    </a>
+                    <ul id="top_menu" class="nav navbar-nav ms-auto">
+                        <t t-call="portal.placeholder_user_sign_in">
+                            <t t-set="_item_class" t-value="'nav-item'"/>
+                            <t t-set="_link_class" t-value="'nav-link'"/>
+                        </t>
+                        <t t-call="portal.user_dropdown">
+                            <t t-set="_user_name" t-value="true"/>
+                            <t t-set="_item_class" t-value="'nav-item dropdown'"/>
+                            <t t-set="_link_class" t-value="'nav-link'"/>
+                            <t t-set="_dropdown_menu_class" t-value="'dropdown-menu-end'"/>
+                        </t>
+                    </ul>
+                </div>
+            </nav>
+        </xpath>
+    </template>
+
+    <!-- Sidebar: main portal navigation, injected inside #wrap so #wrap can lay it out as a flex row alongside content -->
+    <template id="portal_sidebar_nspp" inherit_id="portal.portal_layout" priority="25">
+        <xpath expr="//div[@id='wrap']/div[hasclass('container')]" position="before">
+            <aside class="nspp-sidebar" id="nsppSidebar">
+                <div class="nspp-sidebar__brand">
+                    <i class="fa fa-graduation-cap"/>
+                    <span t-if="portal_role == 'faculty'">Faculty Portal</span>
+                    <span t-elif="portal_role == 'alumni'">Alumni Portal</span>
+                    <span t-else="">Student Portal</span>
+                </div>
+                <nav class="nspp-sidebar__nav">
+                    <t t-if="portal_role == 'faculty'">
+                        <a href="/my/faculty/profile" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_faculty_profile' else ''}">
+                            <i class="fa fa-user"/><span>My Profile</span>
+                        </a>
+                        <a href="/my/faculty/sessions" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_faculty_sessions' else ''}">
+                            <i class="fa fa-calendar-check-o"/><span>Sessions &amp; Feedback</span>
+                        </a>
+                        <a href="/my/employers" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_employers' else ''}">
+                            <i class="fa fa-building"/><span>Employer Directory</span>
+                        </a>
+                        <a href="/my/students" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_students' else ''}">
+                            <i class="fa fa-user-circle-o"/><span>Peer Directory</span>
+                        </a>
+                    </t>
+                    <t t-elif="portal_role == 'alumni'">
+                        <a href="/my/alumni/profile" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_alumni_profile' else ''}">
+                            <i class="fa fa-user"/><span>My Profile</span>
+                        </a>
+                        <t t-if="alumni_job_seeking">
+                            <a href="/my/profile" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_profile' else ''}">
+                                <i class="fa fa-file-text"/><span>CV &amp; Job Search</span>
+                            </a>
+                            <a href="/my/cv" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_cv' else ''}">
+                                <i class="fa fa-download"/><span>My CV</span>
+                            </a>
+                            <a href="/my/sessions" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_sessions' else ''}">
+                                <i class="fa fa-calendar-check-o"/><span>My Sessions</span>
+                            </a>
+                        </t>
+                        <a href="/my/alumni" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_alumni' else ''}">
+                            <i class="fa fa-users"/><span>Alumni Directory</span>
+                        </a>
+                        <a href="/my/employers" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_employers' else ''}">
+                            <i class="fa fa-building"/><span>Employer Directory</span>
+                        </a>
+                        <a href="/my/students" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_students' else ''}">
+                            <i class="fa fa-user-circle-o"/><span>Refer a Student</span>
+                        </a>
+                        <a href="/my/jobs" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_jobs' else ''}">
+                            <i class="fa fa-briefcase"/><span>Job Board</span>
+                        </a>
+                        <a href="/my/alumni/events" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_alumni_events' else ''}">
+                            <i class="fa fa-glass"/><span>Events &amp; Reunions</span>
+                        </a>
+                    </t>
+                    <t t-else="">
+                        <a href="/my/profile" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_profile' else ''}">
+                            <i class="fa fa-user"/><span>My Profile</span>
+                        </a>
+                        <a href="/my/cv" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_cv' else ''}">
+                            <i class="fa fa-file-text"/><span>My CV</span>
+                        </a>
+                        <a href="/my/sessions" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_sessions' else ''}">
+                            <i class="fa fa-calendar-check-o"/><span>My Sessions</span>
+                        </a>
+                        <a href="/my/office-hours" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_office_hours' else ''}">
+                            <i class="fa fa-clock-o"/><span>Office Hours</span>
+                        </a>
+                        <a href="/my/jobs" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_jobs' else ''}">
+                            <i class="fa fa-briefcase"/><span>Job Board</span>
+                        </a>
+                        <a href="/my/alumni" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_alumni' else ''}">
+                            <i class="fa fa-users"/><span>Alumni Directory</span>
+                        </a>
+                        <a href="/my/employers" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_employers' else ''}">
+                            <i class="fa fa-building"/><span>Employer Directory</span>
+                        </a>
+                        <a href="/my/students" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_students' else ''}">
+                            <i class="fa fa-user-circle-o"/><span>Peer Directory</span>
+                        </a>
+                    </t>
+                    <a href="/my/notifications" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_notifications' else ''}">
+                        <i class="fa fa-bell"/><span>Notifications</span>
+                        <span t-if="notification_unread_count" class="badge bg-danger ms-auto" t-esc="notification_unread_count"/>
+                    </a>
+                    <a href="/my/security" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'home' else ''}">
+                        <i class="fa fa-shield"/><span>Connection &amp; Security</span>
+                    </a>
+                    <a href="/my/security/activity" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_security_activity' else ''}">
+                        <i class="fa fa-history"/><span>Login Activity</span>
+                    </a>
+                </nav>
+                <div class="nspp-sidebar__footer">
+                    <a href="/web/session/logout?redirect=/web/login" class="nspp-sidebar__link">
+                        <i class="fa fa-sign-out"/><span>Logout</span>
+                    </a>
+                </div>
+            </aside>
+        </xpath>
+    </template>
+
+    <!-- My Profile: tabbed CV builder -->
+    <template id="portal_my_profile" name="My NSPP Profile">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+
+            <!-- Header band -->
+            <div class="nspp-cv-header">
+                <div class="nspp-cv-header__cover"/>
+                <div class="nspp-avatar-wrap">
+                    <label for="nspp-avatar-input" style="cursor:pointer;">
+                        <img t-if="student.image" t-att-src="image_data_uri(student.image)" alt="Profile picture"/>
+                        <img t-else="" src="/web/static/img/placeholder.png" alt="Profile picture"/>
+                        <span class="nspp-avatar-edit"><i class="fa fa-camera"/></span>
+                    </label>
+                </div>
+                <div class="nspp-cv-header__body">
+                    <div class="nspp-cv-header__info">
+                        <h1 t-esc="student.name"/>
+                        <div class="text-muted">
+                            <t t-esc="student.discipline_id.name or 'Discipline not set'"/>
+                            <span t-if="student.semester"> · Semester <t t-esc="student.semester"/></span>
+                        </div>
+                        <div class="nspp-stat-badges">
+                            <span class="nspp-stat-badge"><i class="fa fa-star me-1"/>CGPA <t t-esc="'%.2f' % student.cgpa"/></span>
+                            <span class="nspp-stat-badge"><i class="fa fa-id-card me-1"/><t t-esc="student.nims_code or 'No NIMS code'"/></span>
+                            <span class="nspp-stat-badge">
+                                <i class="fa fa-check-circle me-1"/>
+                                <t t-esc="'Validated' if student.is_validated else 'Pending Validation'"/>
+                            </span>
+                        </div>
+                        <div class="mt-2" style="max-width:320px;">
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span>Profile Completeness</span><span><t t-esc="profile_completeness"/>%</span>
+                            </div>
+                            <div class="progress" style="height:6px;">
+                                <div class="progress-bar" role="progressbar" t-attf-style="width: #{profile_completeness}%;"
+                                     t-att-aria-valuenow="profile_completeness" aria-valuemin="0" aria-valuemax="100"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nspp-social-icons">
+                        <a t-if="student.linkedin_url" t-att-href="student.linkedin_url" target="_blank" title="LinkedIn"><i class="fa fa-linkedin"/></a>
+                        <a t-if="student.github_url" t-att-href="student.github_url" target="_blank" title="GitHub"><i class="fa fa-github"/></a>
+                        <a t-if="student.email" t-attf-href="mailto:#{student.email}" title="Email"><i class="fa fa-envelope"/></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hidden form + input driving the avatar upload from the header -->
+            <form id="nspp-avatar-form" action="/my/profile/update" method="post" enctype="multipart/form-data" class="d-none">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input id="nspp-avatar-input" type="file" name="image" accept="image/*"
+                       onchange="document.getElementById('nspp-avatar-form').submit()"/>
+            </form>
+
+            <ul class="nav nspp-tabs" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-personal"><i class="fa fa-user"/>Personal &amp; Contact</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-education"><i class="fa fa-graduation-cap"/>Education</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-work"><i class="fa fa-briefcase"/>Work Experience</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-projects"><i class="fa fa-folder-open"/>Projects</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-skills"><i class="fa fa-bolt"/>Skills</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-certificates"><i class="fa fa-certificate"/>Certificates</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-languages"><i class="fa fa-language"/>Languages</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-hobbies"><i class="fa fa-heart"/>Hobbies</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-activity"><i class="fa fa-history"/>Activity</a></li>
+            </ul>
+
+            <div class="tab-content">
+
+                <!-- Personal & Contact -->
+                <div class="tab-pane fade show active" id="tab-personal">
+
+                    <div class="nspp-card" t-if="advisor">
+                        <div class="nspp-section-title"><i class="fa fa-user-circle"/>Your Faculty Advisor</div>
+                        <p class="mb-1"><strong t-esc="advisor.name"/></p>
+                        <p class="text-muted mb-1">
+                            <t t-esc="advisor.designation or ''"/>
+                            <span t-if="advisor.department"> · <t t-esc="advisor.department"/></span>
+                        </p>
+                        <a t-if="advisor.work_email" t-attf-href="mailto:#{advisor.work_email}">
+                            <i class="fa fa-envelope me-1"/><t t-esc="advisor.work_email"/>
+                        </a>
+
+                        <hr/>
+                        <div class="nspp-section-title" style="font-size:0.9rem;"><i class="fa fa-comments"/>Messages</div>
+                        <div t-if="not student.advisor_message_ids" class="text-muted small mb-2">No messages yet — say hello.</div>
+                        <div t-foreach="student.advisor_message_ids" t-as="msg" class="mb-2">
+                            <div t-attf-class="p-2 rounded #{'bg-light' if not msg.is_from_faculty else ''}"
+                                 t-attf-style="#{'background:#e7f1ff;' if msg.is_from_faculty else ''}">
+                                <small class="text-muted d-block">
+                                    <t t-esc="'Advisor' if msg.is_from_faculty else 'You'"/> · <t t-esc="msg.create_date"/>
+                                </small>
+                                <span t-esc="msg.body"/>
+                            </div>
+                        </div>
+                        <form action="/my/profile/message/new" method="post" class="d-flex gap-2 mt-2">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="text" name="body" class="form-control form-control-sm" placeholder="Message your advisor..." required="required"/>
+                            <button type="submit" class="btn btn-sm nspp-btn-primary text-white">Send</button>
+                        </form>
+                    </div>
+                    <div class="nspp-card" t-else="">
+                        <div class="nspp-section-title"><i class="fa fa-user-circle"/>Your Faculty Advisor</div>
+                        <p class="text-muted mb-0">No advisor has been assigned to you yet.</p>
+                    </div>
+
+                    <div class="nspp-card" t-if="not student.is_validated and student.validation_note">
+                        <div class="nspp-section-title"><i class="fa fa-exclamation-circle"/>Validation Note</div>
+                        <p class="mb-0" t-esc="student.validation_note"/>
+                    </div>
+
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-briefcase"/>Placement Status</div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="text-muted small">Interview Status</div>
+                                <span t-attf-class="badge #{'bg-success' if student.interview_status == 'successful' else 'bg-secondary'}">
+                                    <t t-esc="interview_statuses.get(student.interview_status)"/>
+                                </span>
+                            </div>
+                            <div class="col-md-4" t-if="student.employer_id">
+                                <div class="text-muted small">Selected By</div>
+                                <div t-esc="student.employer_id.company_name"/>
+                            </div>
+                        </div>
+                        <div t-if="student.feedback" class="mt-3">
+                            <div class="text-muted small">Employer Feedback</div>
+                            <p class="mb-0" t-esc="student.feedback"/>
+                        </div>
+                        <div t-if="student.dou_comment" class="mt-3">
+                            <div class="text-muted small">DoU Comment</div>
+                            <p class="mb-0" t-esc="student.dou_comment"/>
+                        </div>
+                    </div>
+
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-address-card"/>Identity</div>
+                        <form action="/my/profile/update" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" name="name" class="form-control" t-att-value="student.name"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Father's Name</label>
+                                    <input type="text" name="father_name" class="form-control" t-att-value="student.father_name"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">CNIC</label>
+                                    <input type="text" name="cnic" class="form-control" t-att-value="student.cnic"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">NIMS Code</label>
+                                    <input type="text" class="form-control" t-att-value="student.nims_code" readonly="readonly"/>
+                                    <div class="form-text">Set by NORIC, not editable here.</div>
+                                </div>
+                            </div>
+
+                            <hr/>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone</label>
+                                    <input type="text" name="phone" class="form-control" t-att-value="student.phone"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Address</label>
+                                    <input type="text" name="address" class="form-control" t-att-value="student.address"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Date of Birth</label>
+                                    <input type="date" name="dob" class="form-control" t-att-value="student.dob"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fa fa-envelope me-1"/>Gmail</label>
+                                    <input type="text" class="form-control" t-att-value="student.email" readonly="readonly"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fa fa-linkedin me-1"/>LinkedIn</label>
+                                    <input type="text" name="linkedin_url" class="form-control" placeholder="https://linkedin.com/in/..." t-att-value="student.linkedin_url"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fa fa-github me-1"/>GitHub</label>
+                                    <input type="text" name="github_url" class="form-control" placeholder="https://github.com/..." t-att-value="student.github_url"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label"><i class="fa fa-briefcase me-1"/>Employment Status</label>
+                                    <select name="employment_status" class="form-select">
+                                        <option value="unemployed" t-att-selected="student.employment_status == 'unemployed' or None">Unemployed / Job Seeking</option>
+                                        <option value="employed" t-att-selected="student.employment_status == 'employed' or None">Employed</option>
+                                        <option value="self_employed" t-att-selected="student.employment_status == 'self_employed' or None">Self Employed</option>
+                                    </select>
+                                    <div class="form-text" t-if="student.state == 'alumni'">
+                                        Keeping this as "Job Seeking" is what makes your profile visible to employers browsing candidates.
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-4">Save</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div class="tab-pane fade" id="tab-education">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-history"/>Education History</div>
+                        <div t-if="not student.education_ids" class="text-muted mb-3">No prior education added yet.</div>
+                        <div t-foreach="student.education_ids" t-as="edu" class="nspp-entry-card">
+                            <div>
+                                <h6 t-esc="edu.degree_type_name()"/>
+                                <small t-esc="edu.institute_name()"/>
+                                <small t-if="edu.discipline_id"> · <t t-esc="edu.discipline_id.name"/></small><br/>
+                                <small t-if="edu.start_date or edu.end_date or edu.is_current">
+                                    <t t-esc="edu.start_date"/> — <t t-esc="'Present' if edu.is_current else edu.end_date"/>
+                                </small>
+                            </div>
+                            <form t-attf-action="/my/profile/education/#{edu.id}/delete" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                            </form>
+                        </div>
+
+                        <hr/>
+                        <h6 class="mt-3">Add Education</h6>
+                        <form action="/my/profile/education/new" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Institute</label>
+                                    <select name="institute_id" class="form-select">
+                                        <option value="">-- Not Listed --</option>
+                                        <t t-foreach="institutes" t-as="inst">
+                                            <option t-att-value="inst.id"><t t-esc="inst.name"/></option>
+                                        </t>
+                                    </select>
+                                    <input type="text" name="institute_other" class="form-control mt-2" placeholder="If not listed, type institute name"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Degree Type</label>
+                                    <select name="degree_type_id" class="form-select">
+                                        <option value="">-- Not Listed --</option>
+                                        <t t-foreach="degree_types" t-as="dt">
+                                            <option t-att-value="dt.id"><t t-esc="dt.name"/></option>
+                                        </t>
+                                    </select>
+                                    <input type="text" name="degree_type_other" class="form-control mt-2" placeholder="If not listed, type degree (e.g. FSc, Matric)"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Discipline / Major</label>
+                                    <select name="discipline_id" class="form-select">
+                                        <option value="">-</option>
+                                        <t t-foreach="disciplines" t-as="d">
+                                            <option t-att-value="d.id"><t t-esc="d.name"/></option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" name="start_date" class="form-control"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" name="end_date" id="edu-end-date" class="form-control"/>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="is_current" value="1" class="form-check-input nspp-current-toggle" data-target="#edu-end-date" id="edu-is-current"/>
+                                        <label class="form-check-label" for="edu-is-current">Currently studying here (leave End Date blank)</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-3">Add</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Work Experience -->
+                <div class="tab-pane fade" id="tab-work">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-briefcase"/>Work Experience</div>
+                        <div t-if="not student.work_experience_ids" class="text-muted mb-3">No work experience added yet.</div>
+                        <div t-foreach="student.work_experience_ids" t-as="work" class="nspp-entry-card">
+                            <div>
+                                <h6 t-esc="work.designation or work.company_name"/>
+                                <small t-esc="work.company_name"/><br/>
+                                <small t-if="work.job_start or work.job_end or work.is_current">
+                                    <t t-esc="work.job_start"/> — <t t-esc="'Present' if work.is_current else work.job_end"/>
+                                </small>
+                                <div t-if="work.description" class="mb-0 mt-1" t-field="work.description"/>
+                            </div>
+                            <form t-attf-action="/my/profile/work/#{work.id}/delete" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                            </form>
+                        </div>
+
+                        <hr/>
+                        <h6 class="mt-3">Add Work Experience</h6>
+                        <form action="/my/profile/work/new" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Company</label>
+                                    <input type="text" name="company_name" class="form-control" required="required"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Designation</label>
+                                    <input type="text" name="designation" class="form-control"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" name="job_start" class="form-control"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" name="job_end" id="work-end-date" class="form-control"/>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="is_current" value="1" class="form-check-input nspp-current-toggle" data-target="#work-end-date" id="work-is-current"/>
+                                        <label class="form-check-label" for="work-is-current">Currently working here (leave End Date blank)</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Description</label>
+                                    <textarea name="description" class="form-control nspp-rte" rows="2"/>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-3">Add</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Projects -->
+                <div class="tab-pane fade" id="tab-projects">
+                    <div class="nspp-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="nspp-section-title mb-0"><i class="fa fa-folder-open"/>Projects</div>
+                            <button type="button" class="btn nspp-btn-primary text-white btn-sm" data-bs-toggle="collapse" data-bs-target="#addProjectForm">
+                                <i class="fa fa-plus"/> Add Project
+                            </button>
+                        </div>
+                        <div t-if="not student.project_ids" class="text-muted mb-3 mt-3">No projects added yet.</div>
+                        <div t-foreach="student.project_ids" t-as="project" class="nspp-entry-card mt-3">
+                            <div class="w-100">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 t-esc="project.title"/>
+                                        <small t-if="project.project_start or project.project_end">
+                                            <t t-esc="project.project_start"/> — <t t-esc="project.project_end"/>
+                                        </small>
+                                        <small t-if="project.project_result"> · <t t-esc="project.project_result"/></small><br/>
+                                        <span class="badge bg-secondary">
+                                            <t t-esc="dict([('fyp','FYP'),('semester','Semester'),('personal','Personal')]).get(project.project_type)"/>
+                                        </span>
+                                        <span t-if="project.published" class="badge bg-success">Published to Showcase</span>
+                                        <br/>
+                                        <small><strong>Team:</strong> <t t-esc="', '.join(project.student_ids.mapped('name'))"/></small><br/>
+                                        <small t-if="project.tools_used"><strong>Tools/Languages:</strong> <t t-esc="project.tools_used"/></small>
+                                        <div t-if="project.description" class="mb-0 mt-1" t-field="project.description"/>
+                                        <a t-if="project.link" t-att-href="project.link" target="_blank">View Link</a>
+                                    </div>
+                                    <div class="d-flex align-items-start gap-1">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" t-attf-data-bs-target="#editProject#{project.id}">
+                                            <i class="fa fa-pencil"/>
+                                        </button>
+                                        <form t-attf-action="/my/profile/project/#{project.id}/delete" method="post">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="collapse mt-3" t-attf-id="editProject#{project.id}">
+                                    <form t-attf-action="/my/profile/project/#{project.id}/update" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <div class="row g-3">
+                                            <div class="col-md-8">
+                                                <label class="form-label">Title</label>
+                                                <input type="text" name="title" class="form-control" required="required" t-att-value="project.title"/>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Project Type</label>
+                                                <select name="project_type" class="form-select">
+                                                    <option value="fyp" t-att-selected="project.project_type == 'fyp'">Final Year Project</option>
+                                                    <option value="semester" t-att-selected="project.project_type == 'semester'">Semester Project</option>
+                                                    <option value="personal" t-att-selected="project.project_type == 'personal'">Personal Project</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Result</label>
+                                                <select name="project_result" class="form-select">
+                                                    <option value="">-</option>
+                                                    <t t-foreach="results" t-as="r">
+                                                        <option t-att-value="r" t-att-selected="project.project_result == r"><t t-esc="results[r]"/></option>
+                                                    </t>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 d-flex align-items-end">
+                                                <div class="form-check">
+                                                    <input type="checkbox" name="published" value="1" class="form-check-input" t-att-id="'pub%s' % project.id" t-att-checked="project.published or None"/>
+                                                    <label class="form-check-label" t-att-for="'pub%s' % project.id">Publish to public Project Showcase</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Start Date</label>
+                                                <input type="date" name="project_start" class="form-control" t-att-value="project.project_start"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">End Date</label>
+                                                <input type="date" name="project_end" class="form-control" t-att-value="project.project_end"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Team Members (Free Text)</label>
+                                                <input type="text" name="team_members" class="form-control" placeholder="Contributors without an NSPP account" t-att-value="project.team_members"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Tools / Languages Used</label>
+                                                <input type="text" name="tools_used" class="form-control" t-att-value="project.tools_used"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Link</label>
+                                                <input type="text" name="link" class="form-control" placeholder="GitHub, demo..." t-att-value="project.link"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Video URL</label>
+                                                <input type="text" name="video_url" class="form-control" placeholder="YouTube/Vimeo demo link" t-att-value="project.video_url"/>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Description</label>
+                                                <textarea name="description" class="form-control nspp-rte" rows="2"><t t-raw="project.description"/></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Abstract</label>
+                                                <textarea name="abstract" class="form-control nspp-rte" rows="2"><t t-raw="project.abstract"/></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Objectives</label>
+                                                <textarea name="objectives" class="form-control nspp-rte" rows="2"><t t-raw="project.objectives"/></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Methodologies</label>
+                                                <textarea name="methodologies" class="form-control nspp-rte" rows="2"><t t-raw="project.methodologies"/></textarea>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Outcomes</label>
+                                                <textarea name="outcomes" class="form-control nspp-rte" rows="2"><t t-raw="project.outcomes"/></textarea>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn nspp-btn-primary text-white mt-3">Save Changes</button>
+                                    </form>
+
+                                    <div class="mt-3" t-if="project.project_type in ('fyp', 'semester')">
+                                        <h6>Team Members (NSPP accounts)</h6>
+                                        <div t-foreach="project.student_ids" t-as="member" class="d-flex align-items-center gap-2 mb-1">
+                                            <span t-esc="member.name"/>
+                                            <form t-if="len(project.student_ids) > 1" t-attf-action="/my/profile/project/#{project.id}/teammate/#{member.id}/remove" method="post" class="d-inline">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent text-danger"><i class="fa fa-times"/></button>
+                                            </form>
+                                        </div>
+                                        <form t-attf-action="/my/profile/project/#{project.id}/teammate/add" method="post" class="d-flex gap-2 mt-2">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="text" name="nims_code" class="form-control form-control-sm" placeholder="Teammate's NIMS code"/>
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Add Teammate</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="collapse mt-4" id="addProjectForm">
+                            <hr/>
+                            <h6 class="mt-3">Add Project</h6>
+                            <form action="/my/profile/project/new" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="row g-3">
+                                    <div class="col-md-8">
+                                        <label class="form-label">Title</label>
+                                        <input type="text" name="title" class="form-control" required="required"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Project Type</label>
+                                        <select name="project_type" class="form-select">
+                                            <option value="fyp">Final Year Project</option>
+                                            <option value="semester">Semester Project</option>
+                                            <option value="personal" selected="selected">Personal Project</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Result</label>
+                                        <select name="project_result" class="form-select">
+                                            <option value="">-</option>
+                                            <t t-foreach="results" t-as="r">
+                                                <option t-att-value="r"><t t-esc="results[r]"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Start Date</label>
+                                        <input type="date" name="project_start" class="form-control"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">End Date</label>
+                                        <input type="date" name="project_end" class="form-control"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Team Members (Free Text)</label>
+                                        <input type="text" name="team_members" class="form-control" placeholder="Contributors without an NSPP account"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tools / Languages Used</label>
+                                        <input type="text" name="tools_used" class="form-control"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Link</label>
+                                        <input type="text" name="link" class="form-control" placeholder="GitHub, demo..."/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Video URL</label>
+                                        <input type="text" name="video_url" class="form-control" placeholder="YouTube/Vimeo demo link"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-check">
+                                            <input type="checkbox" name="published" value="1" class="form-check-input" id="pub-new"/>
+                                            <label class="form-check-label" for="pub-new">Publish to public Project Showcase</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Description</label>
+                                        <textarea name="description" class="form-control nspp-rte" rows="2"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Abstract</label>
+                                        <textarea name="abstract" class="form-control nspp-rte" rows="2"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Objectives</label>
+                                        <textarea name="objectives" class="form-control nspp-rte" rows="2"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Methodologies</label>
+                                        <textarea name="methodologies" class="form-control nspp-rte" rows="2"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Outcomes</label>
+                                        <textarea name="outcomes" class="form-control nspp-rte" rows="2"/>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn nspp-btn-primary text-white mt-3">Add</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills -->
+                <div class="tab-pane fade" id="tab-skills">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-bolt"/>Soft Skills</div>
+                        <form action="/my/profile/update" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <t t-foreach="[('communication_skills', 'Communication Skills'), ('time_management', 'Time Management'), ('solution_mindset', 'Solution Mindset'), ('professionalism', 'Professionalism')]" t-as="skill">
+                                    <div class="col-md-6">
+                                        <div class="nspp-skill-pill">
+                                            <div class="w-100">
+                                                <label t-esc="skill[1]"/>
+                                                <select t-att-name="skill[0]" class="form-select">
+                                                    <option value="">-</option>
+                                                    <t t-foreach="ratings" t-as="r">
+                                                        <option t-att-value="r" t-att-selected="r == student[skill[0]]">
+                                                            <t t-esc="ratings[r]"/>
+                                                        </option>
+                                                    </t>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-4">Save</button>
+                        </form>
+                    </div>
+
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-code"/>Technical Skills</div>
+                        <div t-if="not student.skill_ids" class="text-muted mb-3">No technical skills added yet.</div>
+                        <div class="mb-3">
+                            <span t-foreach="student.skill_ids" t-as="skill" class="nspp-hobby-tag">
+                                <t t-esc="skill.name"/>
+                                <t t-if="skill.level"> (<t t-esc="ratings.get(skill.level)"/>)</t>
+                                <form t-attf-action="/my/profile/skill/#{skill.id}/delete" method="post" class="d-inline">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm p-0 ms-1 border-0 bg-transparent text-danger"><i class="fa fa-times"/></button>
+                                </form>
+                            </span>
+                        </div>
+                        <form action="/my/profile/skill/new" method="post" class="row g-2 align-items-end">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="col-auto">
+                                <input type="text" name="name" class="form-control" placeholder="e.g. C++, Java, Video Editing" required="required"/>
+                            </div>
+                            <div class="col-auto">
+                                <select name="level" class="form-select">
+                                    <option value="">Proficiency</option>
+                                    <t t-foreach="ratings" t-as="r">
+                                        <option t-att-value="r"><t t-esc="ratings[r]"/></option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn nspp-btn-primary text-white">Add Skill</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Certificates -->
+                <div class="tab-pane fade" id="tab-certificates">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-certificate"/>Certificates</div>
+                        <div t-if="not student.certificate_ids" class="text-muted mb-3">No certificates added yet.</div>
+                        <div t-foreach="student.certificate_ids" t-as="cert" class="nspp-entry-card">
+                            <div>
+                                <h6 t-esc="cert.name"/>
+                                <small t-esc="cert.issuing_organization"/>
+                                <small t-if="cert.issue_date"> · <t t-esc="cert.issue_date"/></small>
+                                <span t-if="cert.expiry_date and cert.expiry_date &lt; today" class="badge bg-danger ms-1">Expired</span>
+                                <span t-elif="cert.expiry_date" class="badge bg-secondary ms-1">Expires <t t-esc="cert.expiry_date"/></span>
+                                <br/>
+                                <a t-if="cert.credential_url" t-att-href="cert.credential_url" target="_blank">View credential</a>
+                                <a t-if="cert.certificate_file"
+                                   t-attf-href="/web/content/nspp.student.certificate/#{cert.id}/certificate_file/#{cert.certificate_filename}?download=true"
+                                   target="_blank" class="ms-2"><i class="fa fa-file-o me-1"/>View file</a>
+                            </div>
+                            <form t-attf-action="/my/profile/certificate/#{cert.id}/delete" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                            </form>
+                        </div>
+
+                        <hr/>
+                        <h6 class="mt-3">Add Certificate</h6>
+                        <form action="/my/profile/certificate/new" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Certificate Title</label>
+                                    <input type="text" name="name" class="form-control" required="required"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Issuing Organization</label>
+                                    <input type="text" name="issuing_organization" class="form-control"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Issue Date</label>
+                                    <input type="date" name="issue_date" class="form-control"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Expiry Date</label>
+                                    <input type="date" name="expiry_date" class="form-control"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Credential URL</label>
+                                    <input type="text" name="credential_url" class="form-control"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Certificate File</label>
+                                    <input type="file" name="certificate_file" class="form-control"/>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-3">Add</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Languages -->
+                <div class="tab-pane fade" id="tab-languages">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-language"/>Languages</div>
+                        <div t-if="not student.language_ids" class="text-muted mb-3">No languages added yet.</div>
+                        <div t-foreach="student.language_ids" t-as="lang" class="nspp-entry-card">
+                            <div>
+                                <h6 t-esc="languages.get(lang.language)"/>
+                                <small t-esc="proficiencies.get(lang.proficiency)"/>
+                            </div>
+                            <form t-attf-action="/my/profile/language/#{lang.id}/delete" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                            </form>
+                        </div>
+
+                        <hr/>
+                        <form action="/my/profile/language/new" method="post" class="row g-2 align-items-end">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="col-auto">
+                                <select name="language" class="form-select">
+                                    <t t-foreach="languages" t-as="l">
+                                        <option t-att-value="l"><t t-esc="languages[l]"/></option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-auto">
+                                <select name="proficiency" class="form-select">
+                                    <t t-foreach="proficiencies" t-as="p">
+                                        <option t-att-value="p"><t t-esc="proficiencies[p]"/></option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn nspp-btn-primary text-white">Add Language</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Hobbies -->
+                <div class="tab-pane fade" id="tab-hobbies">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-heart"/>Hobbies &amp; Interests</div>
+                        <div class="mb-3">
+                            <t t-if="student.hobbies">
+                                <t t-foreach="[h.strip() for h in (student.hobbies or '').split(',') if h.strip()]" t-as="hobby">
+                                    <span class="nspp-hobby-tag" t-esc="hobby"/>
+                                </t>
+                            </t>
+                            <div t-else="" class="text-muted">No hobbies added yet.</div>
+                        </div>
+                        <form action="/my/profile/update" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <label class="form-label">Hobbies (comma-separated)</label>
+                            <textarea name="hobbies" class="form-control" rows="2" placeholder="Reading, Football, Photography..."><t t-esc="student.hobbies"/></textarea>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-3">Save</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Activity -->
+                <div class="tab-pane fade" id="tab-activity">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-clock-o"/>Recent Activity</div>
+                        <div t-if="not activity_logs" class="text-muted">No activity recorded yet.</div>
+                        <div t-foreach="activity_logs" t-as="log" class="nspp-entry-card">
+                            <div class="w-100">
+                                <div t-field="log.body"/>
+                                <small class="text-muted" t-esc="log.date"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </t>
+    </template>
+
+    <!-- Faculty Profile: same CV-builder design language as the student profile -->
+    <template id="portal_faculty_profile" name="My NSPP Faculty Profile">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+
+            <div class="nspp-cv-header">
+                <div class="nspp-cv-header__cover"/>
+                <div class="nspp-avatar-wrap">
+                    <label for="nspp-faculty-avatar-input" style="cursor:pointer;">
+                        <img t-if="faculty.image" t-att-src="image_data_uri(faculty.image)" alt="Profile picture"/>
+                        <img t-else="" src="/web/static/img/placeholder.png" alt="Profile picture"/>
+                        <span class="nspp-avatar-edit"><i class="fa fa-camera"/></span>
+                    </label>
+                </div>
+                <div class="nspp-cv-header__body">
+                    <div class="nspp-cv-header__info">
+                        <h1 t-esc="faculty.name"/>
+                        <div class="text-muted">
+                            <t t-esc="faculty.designation or 'Designation not set'"/>
+                            <span t-if="faculty.department"> · <t t-esc="faculty.department"/></span>
+                        </div>
+                        <div class="nspp-stat-badges">
+                            <span class="nspp-stat-badge"><i class="fa fa-id-card me-1"/><t t-esc="faculty.employee_code or 'No employee code'"/></span>
+                            <span class="nspp-stat-badge"><i class="fa fa-users me-1"/><t t-esc="faculty.student_count"/> Advised Students</span>
+                            <span class="nspp-stat-badge">
+                                <i class="fa fa-check-circle me-1"/>
+                                <t t-esc="'Validated' if faculty.is_validated else 'Pending Validation'"/>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="nspp-social-icons">
+                        <a t-if="faculty.work_email" t-attf-href="mailto:#{faculty.work_email}" title="Work Email"><i class="fa fa-envelope"/></a>
+                    </div>
+                </div>
+            </div>
+
+            <form id="nspp-faculty-avatar-form" action="/my/faculty/profile/update" method="post" enctype="multipart/form-data" class="d-none">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input id="nspp-faculty-avatar-input" type="file" name="image" accept="image/*"
+                       onchange="document.getElementById('nspp-faculty-avatar-form').submit()"/>
+            </form>
+
+            <div class="d-flex gap-2 mb-3">
+                <a href="/my/faculty/dashboard" class="btn btn-sm btn-outline-secondary"><i class="fa fa-bar-chart me-1"/>Dashboard</a>
+                <a href="/my/faculty/students/export.csv" class="btn btn-sm btn-outline-secondary"><i class="fa fa-download me-1"/>Export Advisees (CSV)</a>
+            </div>
+
+            <ul class="nav nspp-tabs" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-fpersonal"><i class="fa fa-user"/>Personal &amp; Contact</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-fstudents"><i class="fa fa-users"/>My Students</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-officehours"><i class="fa fa-clock-o"/>Office Hours</a></li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="tab-fpersonal">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-address-card"/>Personal &amp; Contact</div>
+                        <form action="/my/faculty/profile/update" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" name="name" class="form-control" t-att-value="faculty.name"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Employee Code</label>
+                                    <input type="text" name="employee_code" class="form-control" t-att-value="faculty.employee_code"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone</label>
+                                    <input type="text" name="phone" class="form-control" t-att-value="faculty.phone"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Work Email</label>
+                                    <input type="text" name="work_email" class="form-control" t-att-value="faculty.work_email"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Designation</label>
+                                    <input type="text" name="designation" class="form-control" t-att-value="faculty.designation"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Department</label>
+                                    <input type="text" name="department" class="form-control" t-att-value="faculty.department"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Highest Qualification</label>
+                                    <input type="text" name="qualification" class="form-control" t-att-value="faculty.qualification"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Specialization</label>
+                                    <input type="text" name="specialization" class="form-control" t-att-value="faculty.specialization"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Office Location</label>
+                                    <input type="text" name="office_location" class="form-control" t-att-value="faculty.office_location"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Joining Date</label>
+                                    <input type="date" name="joining_date" class="form-control" t-att-value="faculty.joining_date"/>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-4">Save</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-fstudents">
+
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-bullhorn"/>Announce to All Advisees</div>
+                        <form action="/my/faculty/announce" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="text" name="message" class="form-control" placeholder="Send a notification to every advisee..." required="required"/>
+                            <button type="submit" class="btn nspp-btn-primary text-white">Send</button>
+                        </form>
+                    </div>
+
+                    <div class="nspp-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="nspp-section-title mb-0"><i class="fa fa-users"/>Students Assigned To Me</div>
+                            <form action="/my/faculty/profile" method="get" class="d-flex gap-2">
+                                <input type="text" name="search" class="form-control form-control-sm" placeholder="Search by name" t-att-value="advisee_search"/>
+                                <select name="validated" class="form-select form-select-sm">
+                                    <option value="all" t-att-selected="advisee_validated_filter == 'all'">All</option>
+                                    <option value="validated" t-att-selected="advisee_validated_filter == 'validated'">Validated</option>
+                                    <option value="pending" t-att-selected="advisee_validated_filter == 'pending'">Pending</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-secondary">Filter</button>
+                            </form>
+                        </div>
+                        <div t-if="not advisees" class="text-muted mb-3 mt-3">No advisees match this filter.</div>
+
+                        <!-- Uses the HTML5 form="" attribute so checkboxes/select below can live
+                             inside each advisee's own card without nesting <form> elements
+                             (per-student Validate/Message stay separate top-level forms). -->
+                        <form id="bulkRegisterForm" action="/my/faculty/session/bulk-register" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        </form>
+
+                        <div t-foreach="advisees" t-as="stu" class="nspp-entry-card d-block">
+                            <div class="d-flex justify-content-between flex-wrap gap-2">
+                                <div class="d-flex gap-2">
+                                    <input type="checkbox" name="student_ids" t-att-value="stu.id" form="bulkRegisterForm" class="form-check-input mt-1"/>
+                                    <div>
+                                        <h6 t-esc="stu.name"/>
+                                        <small t-esc="stu.nims_code"/>
+                                        <small t-if="stu.discipline_id"> · <t t-esc="stu.discipline_id.name"/></small><br/>
+                                        <span t-attf-class="badge #{'bg-success' if stu.is_validated else 'bg-secondary'}">
+                                            <t t-esc="'Validated' if stu.is_validated else 'Pending Validation'"/>
+                                        </span>
+                                        <a t-attf-href="/report/pdf/nspp.report_nspp_student_cv/#{stu.id}" target="_blank" class="ms-2">
+                                            <i class="fa fa-file-text-o me-1"/>View CV
+                                        </a>
+                                    </div>
+                                </div>
+                                <form t-if="not stu.is_validated" t-attf-action="/my/faculty/student/#{stu.id}/validate" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Validate</button>
+                                </form>
+                            </div>
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" t-attf-data-bs-target="#msgThread#{stu.id}">
+                                    <i class="fa fa-comments"/> Messages (<t t-esc="len(stu.advisor_message_ids)"/>)
+                                </button>
+                                <div class="collapse mt-2" t-attf-id="msgThread#{stu.id}">
+                                    <div t-if="not stu.advisor_message_ids" class="text-muted small mb-2">No messages yet.</div>
+                                    <div t-foreach="stu.advisor_message_ids" t-as="msg" class="mb-2">
+                                        <div t-attf-class="p-2 rounded" t-attf-style="#{'background:#e7f1ff;' if msg.is_from_faculty else 'background:#f5f5f5;'}">
+                                            <small class="text-muted d-block">
+                                                <t t-esc="'You' if msg.is_from_faculty else stu.name"/> · <t t-esc="msg.create_date"/>
+                                            </small>
+                                            <span t-esc="msg.body"/>
+                                        </div>
+                                    </div>
+                                    <form t-attf-action="/my/faculty/student/#{stu.id}/message/new" method="post" class="d-flex gap-2">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="text" name="body" class="form-control form-control-sm" placeholder="Reply to student..." required="required"/>
+                                        <button type="submit" class="btn btn-sm nspp-btn-primary text-white">Send</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 align-items-end flex-wrap mt-3">
+                            <div>
+                                <label class="form-label small mb-0">Register selected for session</label>
+                                <select name="session_id" form="bulkRegisterForm" class="form-select form-select-sm">
+                                    <t t-if="not all_sessions"><option value="">No sessions available</option></t>
+                                    <t t-foreach="all_sessions" t-as="sess">
+                                        <option t-att-value="sess.id"><t t-esc="sess.name"/></option>
+                                    </t>
+                                </select>
+                            </div>
+                            <button type="submit" form="bulkRegisterForm" class="btn btn-sm nspp-btn-primary text-white">Register Selected</button>
+                        </div>
+                        <div t-if="not all_sessions" class="text-muted small mt-2">
+                            No sessions have been scheduled by NORIC yet.
+                        </div>
+                    </div>
+
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-exchange"/>Request an Advisee Handover</div>
+                        <p class="text-muted">Sends a request to NORIC to reassign an advisee to another faculty member.</p>
+                        <form action="/my/faculty/handover/new" method="post" class="row g-3">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="col-md-4">
+                                <label class="form-label">Student</label>
+                                <select name="student_id" class="form-select">
+                                    <t t-foreach="faculty.student_ids" t-as="stu3">
+                                        <option t-att-value="stu3.id"><t t-esc="stu3.name"/></option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Hand Over To</label>
+                                <select name="to_faculty_id" class="form-select">
+                                    <t t-foreach="other_faculty" t-as="of">
+                                        <option t-att-value="of.id"><t t-esc="of.name"/></option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Reason</label>
+                                <input type="text" name="reason" class="form-control"/>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn nspp-btn-primary text-white">Submit Request</button>
+                            </div>
+                        </form>
+
+                        <t t-if="handover_requests">
+                            <hr/>
+                            <h6>My Requests</h6>
+                            <div t-foreach="handover_requests" t-as="req" class="nspp-entry-card">
+                                <div>
+                                    <h6><t t-esc="req.student_id.name"/> → <t t-esc="req.to_faculty_id.name"/></h6>
+                                    <span t-attf-class="badge #{'bg-success' if req.state == 'approved' else ('bg-danger' if req.state == 'rejected' else 'bg-secondary')}">
+                                        <t t-esc="req.state"/>
+                                    </span>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Office Hours -->
+                <div class="tab-pane fade" id="tab-officehours">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-clock-o"/>My Office Hour Slots</div>
+                        <div t-if="not office_slots" class="text-muted mb-3">No slots published yet.</div>
+                        <div t-foreach="office_slots" t-as="slot" class="nspp-entry-card">
+                            <div>
+                                <h6><t t-esc="slot.date"/> · <t t-esc="'%.2f' % slot.start_time"/>–<t t-esc="'%.2f' % slot.end_time"/></h6>
+                                <small t-if="slot.student_id">Booked by <t t-esc="slot.student_id.name"/><span t-if="slot.note"> — <t t-esc="slot.note"/></span></small>
+                                <small t-else="" class="text-muted">Open</small>
+                            </div>
+                            <form t-attf-action="/my/faculty/office-hours/#{slot.id}/delete" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                            </form>
+                        </div>
+                        <hr/>
+                        <h6 class="mt-3">Publish a Slot</h6>
+                        <form action="/my/faculty/office-hours/new" method="post" class="row g-3">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="col-md-4">
+                                <label class="form-label">Date</label>
+                                <input type="date" name="date" class="form-control" required="required"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Start Time (24h, e.g. 14.5 = 2:30 PM)</label>
+                                <input type="number" step="0.25" name="start_time" class="form-control" required="required"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">End Time</label>
+                                <input type="number" step="0.25" name="end_time" class="form-control" required="required"/>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn nspp-btn-primary text-white">Publish</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Faculty dashboard: same KPI shape as NORIC's, scoped to this faculty's advisees -->
+    <template id="portal_faculty_dashboard" name="Faculty Dashboard">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Faculty Dashboard</t>
+            </t>
+            <div class="row g-3">
+                <div class="col-md-3"><div class="nspp-card text-center"><h2 t-esc="total_advisees"/><div class="text-muted">Total Advisees</div></div></div>
+                <div class="col-md-3"><div class="nspp-card text-center"><h2 t-esc="validated_count"/><div class="text-muted">Validated</div></div></div>
+                <div class="col-md-3"><div class="nspp-card text-center"><h2 t-esc="pending_count"/><div class="text-muted">Pending Validation</div></div></div>
+                <div class="col-md-3"><div class="nspp-card text-center"><h2 t-esc="interview_successful_count"/><div class="text-muted">Interview Success</div></div></div>
+                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="employed_count"/><div class="text-muted">Employed</div></div></div>
+                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="unemployed_count"/><div class="text-muted">Unemployed</div></div></div>
+                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="self_employed_count"/><div class="text-muted">Self Employed</div></div></div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Student side: office hours booking -->
+    <template id="portal_office_hours" name="Office Hours">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Office Hours</t>
+            </t>
+            <div t-if="not student.advisor_id" class="alert alert-info" role="alert">
+                No advisor assigned yet, so there are no office hours to show.
+            </div>
+            <div t-if="student.advisor_id and not slots" class="alert alert-info" role="alert">
+                Your advisor hasn't published any office hour slots yet.
+            </div>
+            <div t-foreach="slots" t-as="slot" class="nspp-card">
+                <div class="nspp-section-title">
+                    <i class="fa fa-clock-o"/><t t-esc="slot.date"/> · <t t-esc="'%.2f' % slot.start_time"/>–<t t-esc="'%.2f' % slot.end_time"/>
+                </div>
+                <t t-if="not slot.student_id">
+                    <form t-attf-action="/my/office-hours/#{slot.id}/book" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="text" name="note" class="form-control" placeholder="What would you like to discuss?"/>
+                        <button type="submit" class="btn btn-sm nspp-btn-primary text-white">Book</button>
+                    </form>
+                </t>
+                <t t-elif="slot.student_id == student">
+                    <div class="text-muted mb-2">Booked by you<span t-if="slot.note"> — <t t-esc="slot.note"/></span></div>
+                    <form t-attf-action="/my/office-hours/#{slot.id}/cancel" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Booking</button>
+                    </form>
+                </t>
+                <t t-else="">
+                    <span class="badge bg-secondary">Already Booked</span>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Faculty Sessions & Feedback: history + filters, writes into the same nspp.session fields NORIC reviews -->
+    <template id="portal_faculty_sessions" name="My Sessions &amp; Feedback">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Sessions &amp; Feedback</t>
+            </t>
+
+            <form action="/my/faculty/sessions" method="get" class="row g-2 mb-3 align-items-end">
+                <div class="col-auto">
+                    <input type="text" name="search" class="form-control" placeholder="Search sessions" t-att-value="search"/>
+                </div>
+                <div class="col-auto">
+                    <select name="filter" class="form-select">
+                        <option value="all" t-att-selected="filter == 'all'">All Sessions</option>
+                        <option value="has_feedback" t-att-selected="filter == 'has_feedback'">Has Feedback</option>
+                        <option value="awaiting_feedback" t-att-selected="filter == 'awaiting_feedback'">Awaiting Feedback</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn nspp-btn-primary text-white">Filter</button>
+                </div>
+            </form>
+
+            <div t-if="not registrations" class="alert alert-info" role="alert">
+                No session registrations found.
+            </div>
+            <div t-foreach="registrations" t-as="reg" class="nspp-card">
+                <div class="nspp-section-title">
+                    <i class="fa fa-calendar"/><t t-esc="reg.session_id.name"/>
+                    <span t-if="reg.session_id.date" class="text-muted ms-2" style="font-weight:400;font-size:0.85rem;"><t t-esc="reg.session_id.date"/></span>
+                </div>
+                <div class="text-muted mb-2"><i class="fa fa-user me-1"/><t t-esc="reg.student_id.name"/></div>
+                <form t-attf-action="/my/faculty/registration/#{reg.id}/feedback" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="form-label">Rating</label>
+                    <select name="feedback_rating" class="form-select mb-2">
+                        <option value="">-</option>
+                        <t t-foreach="[('excellent','Excellent'),('good','Good'),('satisfactory','Satisfactory'),('poor','Poor')]" t-as="r">
+                            <option t-att-value="r[0]" t-att-selected="reg.feedback_rating == r[0]"><t t-esc="r[1]"/></option>
+                        </t>
+                    </select>
+                    <label class="form-label">Feedback for this student</label>
+                    <textarea name="feedback" class="form-control nspp-rte" rows="3" placeholder="How did this student do in the session?"><t t-raw="reg.feedback"/></textarea>
+                    <div class="form-text" t-if="reg.feedback_date">Last updated: <t t-esc="reg.feedback_date"/></div>
+                    <button type="submit" class="btn nspp-btn-primary text-white mt-3">Save Feedback</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- My CV: template picker + live PDF preview/download -->
+    <template id="portal_my_cv" name="My CV">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+
+            <div class="nspp-card">
+                <div class="nspp-section-title"><i class="fa fa-file-text"/>My CV</div>
+                <p class="text-muted">
+                    Choose a template below — your CV is generated automatically from your profile
+                    (education, work experience, projects, skills, certificates, languages and hobbies).
+                </p>
+
+                <form action="/my/cv/template" method="post" class="row g-2 mb-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="col-auto" t-foreach="[('classic', 'Classic'), ('modern', 'Modern'), ('minimal', 'Minimal')]" t-as="tpl">
+                        <button type="submit" name="cv_template" t-att-value="tpl[0]"
+                                t-attf-class="btn #{'nspp-btn-primary text-white' if student.cv_template == tpl[0] else 'btn-outline-secondary'}">
+                            <t t-esc="tpl[1]"/>
+                        </button>
+                    </div>
+                </form>
+
+                <a t-attf-href="/report/pdf/nspp.report_nspp_student_cv/#{student.id}?download=true"
+                   class="btn nspp-btn-primary text-white mb-3">
+                    <i class="fa fa-download me-1"/>Download PDF
+                </a>
+
+                <div style="border:1px solid #e7eaf3;border-radius:10px;overflow:hidden;">
+                    <iframe t-attf-src="/report/pdf/nspp.report_nspp_student_cv/#{student.id}"
+                            style="width:100%;height:900px;border:0;"/>
+                </div>
+            </div>
+
+            <div class="nspp-card mt-4">
+                <div class="nspp-section-title"><i class="fa fa-folder"/>Uploaded CV Files</div>
+                <p class="text-muted">Keep extra CV versions (older formats, discipline-specific copies) here alongside the generated PDF above.</p>
+                <div t-if="not student.cv_ids" class="text-muted mb-3">No CV files uploaded yet.</div>
+                <div t-foreach="student.cv_ids" t-as="cv" class="nspp-entry-card">
+                    <div>
+                        <h6 t-esc="cv.cv_filename or 'CV File'"/>
+                        <small t-if="cv.discipline_id" t-esc="cv.discipline_id.name"/>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a t-if="cv.cv_file" t-attf-href="/web/content/nspp.student.cv/#{cv.id}/cv_file/#{cv.cv_filename}?download=true"
+                           class="btn btn-sm btn-outline-secondary" target="_blank"><i class="fa fa-download"/></a>
+                        <form t-attf-action="/my/profile/cvfile/#{cv.id}/delete" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                        </form>
+                    </div>
+                </div>
+                <hr/>
+                <form action="/my/profile/cvfile/new" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="col-auto">
+                        <label class="form-label">CV File</label>
+                        <input type="file" name="cv_file" class="form-control" required="required"/>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn nspp-btn-primary text-white">Upload</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="nspp-card mt-4">
+                <div class="nspp-section-title"><i class="fa fa-share-alt"/>Share Your CV</div>
+                <p class="text-muted">Generate a public link to send your CV to anyone outside NSPP — no login required. Reset it any time to revoke access.</p>
+                <t t-if="student.cv_public_token">
+                    <div class="input-group mb-2" style="max-width:520px;">
+                        <input type="text" class="form-control" readonly="readonly" id="nspp-cv-share-link"
+                               t-attf-value="#{request.httprequest.url_root}cv/public/#{student.cv_public_token}"/>
+                        <button type="button" class="btn btn-outline-secondary" onclick="var i=document.getElementById('nspp-cv-share-link'); i.select(); document.execCommand('copy');">Copy</button>
+                    </div>
+                    <div class="text-muted small mb-3">
+                        Viewed <t t-esc="student.cv_share_view_count"/> time(s)<span t-if="student.cv_share_last_viewed"> · last on <t t-esc="student.cv_share_last_viewed"/></span>
+                    </div>
+                    <form action="/my/cv/share/reset" method="post" class="d-inline">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Reset Link</button>
+                    </form>
+                </t>
+                <form t-else="" action="/my/cv/share/generate" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn nspp-btn-primary text-white">Generate Share Link</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- My Sessions: student/alumni view of what faculty registered them for -->
+    <template id="portal_my_sessions" name="My Sessions">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">My Sessions</t>
+            </t>
+
+            <div t-if="not registrations" class="alert alert-info" role="alert">
+                You haven't been registered for any sessions yet.
+            </div>
+            <div t-foreach="registrations" t-as="reg" class="nspp-card">
+                <div class="nspp-section-title">
+                    <i class="fa fa-calendar"/><t t-esc="reg.session_id.name"/>
+                    <span t-if="reg.session_id.date" class="text-muted ms-2" style="font-weight:400;font-size:0.85rem;"><t t-esc="reg.session_id.date"/></span>
+                </div>
+                <p t-if="reg.session_id.description" class="mb-2" t-esc="reg.session_id.description"/>
+                <div class="text-muted mb-2" t-if="reg.faculty_id"><i class="fa fa-user me-1"/>Registered by <t t-esc="reg.faculty_id.name"/></div>
+                <div t-if="reg.feedback">
+                    <div class="text-muted small">Faculty Feedback</div>
+                    <div t-field="reg.feedback"/>
+                </div>
+                <div t-else="" class="text-muted">No feedback yet.</div>
+            </div>
+
+            <h5 class="mt-4">Upcoming Sessions</h5>
+            <div t-if="not upcoming_sessions" class="text-muted">No other sessions scheduled.</div>
+            <div t-foreach="upcoming_sessions" t-as="sess" class="nspp-entry-card">
+                <div>
+                    <h6 t-esc="sess.name"/>
+                    <small t-if="sess.date" t-esc="sess.date"/>
+                    <p t-if="sess.description" class="mb-0 mt-1" t-esc="sess.description"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Peer directory: validated classmates, read-only -->
+    <template id="portal_my_students" name="Peer Directory">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Peer Directory</t>
+                <t t-set="searchbar_inputs" t-value="{'name': {'input': 'name', 'label': 'Search'}}"/>
+            </t>
+
+            <form action="/my/students" method="get" class="row g-2 mb-3">
+                <div class="col-auto">
+                    <input type="text" name="search" class="form-control" placeholder="Search by name" t-att-value="search"/>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                </div>
+            </form>
+
+            <div t-if="not peer_students" class="alert alert-info" role="alert">
+                No validated students found.
+            </div>
+            <t t-if="peer_students">
+                <t t-call="portal.portal_table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Discipline</th>
+                            <th>Semester</th>
+                            <th t-if="current_alumni"/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="peer_students" t-as="peer">
+                            <td><t t-esc="peer.name"/></td>
+                            <td><t t-esc="peer.discipline_id.name"/></td>
+                            <td><t t-esc="peer.semester"/></td>
+                            <td t-if="current_alumni">
+                                <form t-if="current_alumni.employer_id or current_alumni.current_company"
+                                      t-attf-action="/my/students/#{peer.id}/refer" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Refer to My Employer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </t>
+                <div class="o_portal_pager text-center" t-if="pager">
+                    <t t-call="portal.pager"/>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Alumni job referral board -->
+    <template id="portal_my_jobs" name="Job Board">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Job Board</t>
+                <t t-set="searchbar_inputs" t-value="{'name': {'input': 'name', 'label': 'Search'}}"/>
+            </t>
+
+            <form action="/my/jobs" method="get" class="row g-2 mb-3">
+                <div class="col-auto">
+                    <input type="text" name="search" class="form-control" placeholder="Search by title or company" t-att-value="search"/>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                </div>
+            </form>
+
+            <div t-if="current_alumni" class="nspp-card mb-4">
+                <div class="nspp-section-title"><i class="fa fa-plus"/>Post a Referral</div>
+                <form action="/my/jobs/new" method="post" class="row g-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="col-md-6">
+                        <label class="form-label">Job Title</label>
+                        <input type="text" name="title" class="form-control" required="required"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Company</label>
+                        <input type="text" name="company_name" class="form-control" required="required"
+                               t-att-value="current_alumni.employer_id.company_name or current_alumni.current_company"/>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Apply Link / Contact</label>
+                        <input type="text" name="apply_link" class="form-control"/>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="2"/>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn nspp-btn-primary text-white">Post</button>
+                    </div>
+                </form>
+
+                <t t-if="current_alumni.job_post_ids">
+                    <hr/>
+                    <h6>My Postings</h6>
+                    <div t-foreach="current_alumni.job_post_ids" t-as="my_job" class="nspp-entry-card">
+                        <div>
+                            <h6 t-esc="my_job.title"/>
+                            <small t-esc="my_job.company_name"/>
+                        </div>
+                        <form t-attf-action="/my/jobs/#{my_job.id}/delete" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                        </form>
+                    </div>
+                </t>
+            </div>
+
+            <div t-if="not job_posts" class="alert alert-info" role="alert">
+                No open referrals right now.
+            </div>
+            <div t-foreach="job_posts" t-as="job" class="nspp-card">
+                <div class="nspp-section-title"><i class="fa fa-briefcase"/><t t-esc="job.title"/></div>
+                <div class="text-muted mb-2"><t t-esc="job.company_name"/> · posted by <t t-esc="job.alumni_id.name"/></div>
+                <p t-if="job.description" t-esc="job.description"/>
+                <a t-if="job.apply_link" t-att-href="job.apply_link" target="_blank" class="btn btn-sm nspp-btn-primary text-white">Apply / Contact</a>
+            </div>
+            <div class="o_portal_pager text-center" t-if="pager">
+                <t t-call="portal.pager"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- Alumni events & reunions -->
+    <template id="portal_alumni_events" name="Events &amp; Reunions">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Events &amp; Reunions</t>
+            </t>
+            <div t-if="not events" class="alert alert-info" role="alert">
+                No alumni events scheduled yet.
+            </div>
+            <div t-foreach="events" t-as="event" class="nspp-card">
+                <div class="nspp-section-title">
+                    <i class="fa fa-glass"/><t t-esc="event.name"/>
+                    <span t-if="event.date" class="text-muted ms-2" style="font-weight:400;font-size:0.85rem;"><t t-esc="event.date"/></span>
+                </div>
+                <p t-if="event.description" t-esc="event.description"/>
+                <div class="text-muted small mb-2"><t t-esc="len(event.alumni_rsvp_ids)"/> alumni attending</div>
+                <form t-if="event.id in my_rsvp_session_ids" t-attf-action="/my/alumni/events/#{event.id}/cancel" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel RSVP</button>
+                </form>
+                <form t-else="" t-attf-action="/my/alumni/events/#{event.id}/rsvp" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-sm nspp-btn-primary text-white">RSVP</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Login activity: lightweight companion to the built-in password-change page -->
+    <template id="portal_security_activity" name="Login Activity">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Login Activity</t>
+            </t>
+            <div class="nspp-card">
+                <div class="nspp-section-title"><i class="fa fa-sign-in"/>Last Successful Login</div>
+                <p t-if="last_login" t-esc="last_login.create_date"/>
+                <p t-else="" class="text-muted">No login activity recorded yet.</p>
+                <div class="alert alert-secondary mt-3 mb-0">
+                    If you don't recognize recent activity on your account, change your password immediately
+                    from <a href="/my/security">Connection &amp; Security</a>.
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Notifications inbox -->
+    <template id="portal_my_notifications" name="My Notifications">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Notifications</t>
+            </t>
+
+            <div class="d-flex justify-content-end mb-3" t-if="notifications">
+                <form action="/my/notifications/read-all" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Mark all as read</button>
+                </form>
+            </div>
+
+            <div t-if="not notifications" class="alert alert-info" role="alert">
+                No notifications yet.
+            </div>
+            <div t-foreach="notifications" t-as="notif"
+                 t-attf-class="nspp-card #{'border-start border-4 border-primary' if not notif.is_read else ''}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="w-100" t-field="notif.message"/>
+                    <form t-if="not notif.is_read" t-attf-action="/my/notifications/#{notif.id}/read" method="post" class="ms-2">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mark as read"><i class="fa fa-check"/></button>
+                    </form>
+                </div>
+                <small class="text-muted"><t t-esc="notif.create_date"/><span t-if="notif.sender_user_id"> · <t t-esc="notif.sender_user_id.name"/></span></small>
+            </div>
+        </t>
+    </template>
+
+    <!-- Employer directory: read-only, mirrors the alumni directory -->
+    <template id="portal_my_employers" name="Employer Directory">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Employer Directory</t>
+                <t t-set="searchbar_inputs" t-value="{'name': {'input': 'name', 'label': 'Search'}}"/>
+            </t>
+
+            <form action="/my/employers" method="get" class="row g-2 mb-3">
+                <div class="col-auto">
+                    <input type="text" name="search" class="form-control" placeholder="Search by company name" t-att-value="search"/>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                </div>
+            </form>
+
+            <div t-if="not employers" class="alert alert-info" role="alert">
+                No employers found.
+            </div>
+            <div t-foreach="employers" t-as="emp" class="nspp-entry-card">
+                <div>
+                    <h6 t-esc="emp.company_name"/>
+                    <small t-esc="emp.field_of_business"/>
+                    <div t-if="emp.positions_offered" class="mt-1"><strong>Positions Offered:</strong> <t t-esc="emp.positions_offered"/></div>
+                    <div t-if="emp.eligibility_criteria" class="mt-1"><strong>Eligibility:</strong> <t t-esc="emp.eligibility_criteria"/></div>
+                </div>
+                <form t-if="portal_role in ('student', 'alumni')" t-attf-action="/my/employers/#{emp.id}/interest" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fa fa-hand-o-up me-1"/>Express Interest</button>
+                </form>
+            </div>
+            <div class="o_portal_pager text-center" t-if="pager">
+                <t t-call="portal.pager"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- Alumni directory -->
+    <template id="portal_my_alumni" name="Alumni Directory">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Alumni Directory</t>
+                <t t-set="searchbar_inputs" t-value="{'name': {'input': 'name', 'label': 'Search'}}"/>
+            </t>
+
+            <form action="/my/alumni" method="get" class="row g-2 mb-3">
+                <div class="col-auto">
+                    <input type="text" name="search" class="form-control" placeholder="Search by name or employer" t-att-value="search"/>
+                </div>
+                <div class="col-auto">
+                    <select name="discipline_id" class="form-select">
+                        <option value="">All Disciplines</option>
+                        <t t-foreach="directory_disciplines" t-as="d">
+                            <option t-att-value="d.id" t-att-selected="str(d.id) == discipline_id"><t t-esc="d.name"/></option>
+                        </t>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <select name="batch" class="form-select">
+                        <option value="">All Batches</option>
+                        <t t-foreach="batches" t-as="b">
+                            <option t-att-value="b[0]" t-att-selected="b[0] == batch"><t t-esc="b[0]"/> (<t t-esc="b[1]"/>)</option>
+                        </t>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-secondary">Filter</button>
+                </div>
+            </form>
+
+            <div t-if="spotlight_stories" class="nspp-card mb-4">
+                <div class="nspp-section-title"><i class="fa fa-star"/>Alumni Spotlight</div>
+                <div t-foreach="spotlight_stories" t-as="story" class="mb-3">
+                    <h6 t-esc="story.title"/>
+                    <small class="text-muted">by <t t-esc="story.alumni_id.name"/></small>
+                    <div t-field="story.story"/>
+                </div>
+            </div>
+
+            <div t-if="not alumni_records" class="alert alert-info" role="alert">
+                No alumni found.
+            </div>
+            <t t-if="alumni_records">
+                <t t-call="portal.portal_table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Discipline</th>
+                            <th>Employer</th>
+                            <th>Designation</th>
+                            <th>Year of Induction</th>
+                            <th/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="alumni_records" t-as="alum">
+                            <td>
+                                <t t-esc="alum.name"/>
+                                <span t-if="alum.is_mentor" class="badge bg-success ms-1" t-att-title="alum.mentor_specialization">Mentor</span>
+                            </td>
+                            <td><t t-esc="alum.discipline_id.name"/></td>
+                            <td><t t-esc="alum.employer_id.company_name or alum.current_company"/></td>
+                            <td><t t-esc="alum.designation"/></td>
+                            <td><t t-esc="alum.year_of_induction"/></td>
+                            <td>
+                                <form t-if="portal_role in ('student', 'alumni') and alum.allow_contact and alum.user_id"
+                                      t-attf-action="/my/alumni/#{alum.id}/connect" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Connect</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </t>
+                <div class="o_portal_pager text-center" t-if="pager">
+                    <t t-call="portal.pager"/>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Alumni self-service profile -->
+    <template id="portal_alumni_profile" name="My NSPP Alumni Profile">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+
+            <div class="nspp-cv-header">
+                <div class="nspp-cv-header__cover"/>
+                <div class="nspp-avatar-wrap">
+                    <label for="nspp-alumni-avatar-input" style="cursor:pointer;">
+                        <img t-if="alumni.image" t-att-src="image_data_uri(alumni.image)" alt="Profile picture"/>
+                        <img t-else="" src="/web/static/img/placeholder.png" alt="Profile picture"/>
+                        <span class="nspp-avatar-edit"><i class="fa fa-camera"/></span>
+                    </label>
+                </div>
+                <div class="nspp-cv-header__body">
+                    <div class="nspp-cv-header__info">
+                        <h1 t-esc="alumni.name"/>
+                        <div class="text-muted">
+                            <t t-esc="alumni.designation or 'Designation not set'"/>
+                            <span t-if="alumni.employer_id"> · <t t-esc="alumni.employer_id.company_name"/></span>
+                            <span t-elif="alumni.current_company"> · <t t-esc="alumni.current_company"/></span>
+                        </div>
+                        <div class="nspp-stat-badges">
+                            <span class="nspp-stat-badge"><i class="fa fa-id-card me-1"/><t t-esc="alumni.nims_code or 'No NIMS code'"/></span>
+                            <span class="nspp-stat-badge"><i class="fa fa-calendar me-1"/><t t-esc="alumni.year_of_induction or 'No induction year set'"/></span>
+                            <span class="nspp-stat-badge">
+                                <i class="fa fa-check-circle me-1"/>
+                                <t t-esc="'Validated' if alumni.is_validated else 'Pending Validation'"/>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="nspp-social-icons">
+                        <a t-if="alumni.linkedin_url" t-att-href="alumni.linkedin_url" target="_blank" title="LinkedIn"><i class="fa fa-linkedin"/></a>
+                        <a t-if="alumni.email" t-attf-href="mailto:#{alumni.email}" title="Email"><i class="fa fa-envelope"/></a>
+                    </div>
+                </div>
+            </div>
+
+            <form id="nspp-alumni-avatar-form" action="/my/alumni/profile/update" method="post" enctype="multipart/form-data" class="d-none">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input id="nspp-alumni-avatar-input" type="file" name="image" accept="image/*"
+                       onchange="document.getElementById('nspp-alumni-avatar-form').submit()"/>
+            </form>
+
+            <ul class="nav nspp-tabs" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-personal"><i class="fa fa-user"/>Personal</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-career"><i class="fa fa-line-chart"/>Career Timeline</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-giveback"><i class="fa fa-heart"/>Give Back</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-stories"><i class="fa fa-star"/>Success Stories</a></li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="tab-personal">
+                <div class="nspp-card" t-if="alumni.student_id">
+                    <div class="nspp-section-title"><i class="fa fa-briefcase"/>Job Search Status</div>
+                    <t t-if="alumni_job_seeking">
+                        <p class="text-muted">
+                            You're marked as <strong>job seeking</strong>, so employers browsing candidates can see your profile.
+                            <a href="/my/profile">Build or update your CV</a> to improve your chances.
+                        </p>
+                    </t>
+                    <t t-else="">
+                        <p class="text-muted">
+                            You're currently marked as <strong><t t-esc="dict([('employed', 'Employed'), ('self_employed', 'Self Employed')]).get(alumni.student_id.employment_status, 'not job seeking')"/></strong>,
+                            so your profile is hidden from employer searches.
+                        </p>
+                    </t>
+                    <form action="/my/alumni/profile/employment-status" method="post" class="d-flex gap-2 align-items-end flex-wrap">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div>
+                            <label class="form-label small mb-0">Employment Status</label>
+                            <select name="employment_status" class="form-select form-select-sm">
+                                <option value="unemployed" t-att-selected="alumni.student_id.employment_status == 'unemployed' or None">Unemployed / Job Seeking</option>
+                                <option value="employed" t-att-selected="alumni.student_id.employment_status == 'employed' or None">Employed</option>
+                                <option value="self_employed" t-att-selected="alumni.student_id.employment_status == 'self_employed' or None">Self Employed</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-sm nspp-btn-primary text-white">Update</button>
+                    </form>
+                </div>
+
+                <div class="nspp-card">
+                    <div class="nspp-section-title"><i class="fa fa-address-card"/>Personal &amp; Contact</div>
+                    <form action="/my/alumni/profile/update" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" name="name" class="form-control" t-att-value="alumni.name"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                <input type="text" name="phone" class="form-control" t-att-value="alumni.phone"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fa fa-envelope me-1"/>Email</label>
+                                <input type="text" class="form-control" t-att-value="alumni.email" readonly="readonly"/>
+                                <div class="form-text">Set by NORIC, not editable here.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fa fa-linkedin me-1"/>LinkedIn</label>
+                                <input type="text" name="linkedin_url" class="form-control" placeholder="https://linkedin.com/in/..." t-att-value="alumni.linkedin_url"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">NIMS Code</label>
+                                <input type="text" class="form-control" t-att-value="alumni.nims_code" readonly="readonly"/>
+                                <div class="form-text">Issued while you were a student, not editable here.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Discipline</label>
+                                <input type="text" class="form-control" t-att-value="alumni.discipline_id.name" readonly="readonly"/>
+                                <div class="form-text">Set by NORIC, not editable here.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Year of Induction</label>
+                                <input type="text" name="year_of_induction" class="form-control" t-att-value="alumni.year_of_induction"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Designation</label>
+                                <input type="text" name="designation" class="form-control" t-att-value="alumni.designation"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Employer</label>
+                                <input type="text" class="form-control" t-att-value="alumni.employer_id.company_name" readonly="readonly"/>
+                                <div class="form-text">Set by NORIC, not editable here.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Current Organization</label>
+                                <input type="text" name="current_company" class="form-control"
+                                       placeholder="If your employer isn't a registered NSPP partner"
+                                       t-att-value="alumni.current_company"/>
+                            </div>
+                        </div>
+
+                        <hr/>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_mentor" value="1" class="form-check-input" id="alumni-is-mentor" t-att-checked="alumni.is_mentor or None"/>
+                                    <label class="form-check-label" for="alumni-is-mentor">Available as a mentor to current students</label>
+                                </div>
+                                <input type="text" name="mentor_specialization" class="form-control mt-2"
+                                       placeholder="Mentoring areas, e.g. Web Development, Career Advice" t-att-value="alumni.mentor_specialization"/>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input type="checkbox" name="allow_contact" value="1" class="form-check-input" id="alumni-allow-contact" t-att-checked="alumni.allow_contact or None"/>
+                                    <label class="form-check-label" for="alumni-allow-contact">Allow other alumni/students to send a "Connect" request</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn nspp-btn-primary text-white mt-4">Save</button>
+                    </form>
+                </div>
+                </div>
+
+                <!-- Career Timeline -->
+                <div class="tab-pane fade" id="tab-career">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-line-chart"/>Career Timeline</div>
+                        <div t-if="not alumni.career_ids" class="text-muted mb-3">No career history added yet.</div>
+                        <div t-foreach="alumni.career_ids" t-as="career" class="nspp-entry-card">
+                            <div>
+                                <h6 t-esc="career.designation or career.company_name"/>
+                                <small t-esc="career.company_name"/><br/>
+                                <small t-if="career.start_date or career.end_date or career.is_current">
+                                    <t t-esc="career.start_date"/> — <t t-esc="'Present' if career.is_current else career.end_date"/>
+                                </small>
+                                <p t-if="career.description" class="mb-0 mt-1" t-esc="career.description"/>
+                            </div>
+                            <form t-attf-action="/my/alumni/career/#{career.id}/delete" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                            </form>
+                        </div>
+                        <hr/>
+                        <h6 class="mt-3">Add Position</h6>
+                        <form action="/my/alumni/career/new" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Company</label>
+                                    <input type="text" name="company_name" class="form-control" required="required"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Designation</label>
+                                    <input type="text" name="designation" class="form-control"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" name="start_date" class="form-control"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" name="end_date" id="career-end-date" class="form-control"/>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="is_current" value="1" class="form-check-input nspp-current-toggle" data-target="#career-end-date" id="career-is-current"/>
+                                        <label class="form-check-label" for="career-is-current">Current position (leave End Date blank)</label>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Description</label>
+                                    <textarea name="description" class="form-control" rows="2"/>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-3">Add</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Give Back -->
+                <div class="tab-pane fade" id="tab-giveback">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-heart"/>Give-Back Log</div>
+                        <div t-if="not alumni.engagement_ids" class="text-muted mb-3">No engagement logged yet.</div>
+                        <div t-foreach="alumni.engagement_ids" t-as="eng" class="nspp-entry-card">
+                            <div>
+                                <h6 t-esc="dict([('mentoring','Mentoring'),('guest_lecture','Guest Lecture'),('donation','Donation'),('other','Other')]).get(eng.activity_type)"/>
+                                <small t-if="eng.date" t-esc="eng.date"/>
+                                <small t-if="eng.hours"> · <t t-esc="eng.hours"/> hrs</small>
+                                <small t-if="eng.amount"> · Amount <t t-esc="eng.amount"/></small>
+                                <p t-if="eng.description" class="mb-0 mt-1" t-esc="eng.description"/>
+                            </div>
+                            <form t-attf-action="/my/alumni/engagement/#{eng.id}/delete" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                            </form>
+                        </div>
+                        <hr/>
+                        <h6 class="mt-3">Log an Activity</h6>
+                        <form action="/my/alumni/engagement/new" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Activity Type</label>
+                                    <select name="activity_type" class="form-select" required="required">
+                                        <option value="mentoring">Mentoring</option>
+                                        <option value="guest_lecture">Guest Lecture</option>
+                                        <option value="donation">Donation</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Date</label>
+                                    <input type="date" name="date" class="form-control"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Hours</label>
+                                    <input type="number" step="0.5" name="hours" class="form-control"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Amount</label>
+                                    <input type="number" step="0.01" name="amount" class="form-control"/>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Notes</label>
+                                    <textarea name="description" class="form-control" rows="2"/>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-3">Log</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Success Stories -->
+                <div class="tab-pane fade" id="tab-stories">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-star"/>Success Stories</div>
+                        <p class="text-muted">Submitted stories are reviewed by NORIC before appearing on the public Alumni Spotlight.</p>
+                        <div t-if="not alumni.story_ids" class="text-muted mb-3">You haven't submitted a story yet.</div>
+                        <div t-foreach="alumni.story_ids" t-as="story" class="nspp-entry-card">
+                            <div>
+                                <h6 t-esc="story.title"/>
+                                <span t-attf-class="badge #{'bg-success' if story.published else 'bg-secondary'}">
+                                    <t t-esc="'Published' if story.published else 'Pending Review'"/>
+                                </span>
+                                <div t-field="story.story" class="mt-1"/>
+                            </div>
+                            <form t-attf-action="/my/alumni/story/#{story.id}/delete" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                            </form>
+                        </div>
+                        <hr/>
+                        <h6 class="mt-3">Submit a Story</h6>
+                        <form action="/my/alumni/story/new" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="mb-3">
+                                <label class="form-label">Title</label>
+                                <input type="text" name="title" class="form-control" required="required"/>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Your Story</label>
+                                <textarea name="story" class="form-control" rows="4" required="required"/>
+                            </div>
+                            <button type="submit" class="btn nspp-btn-primary text-white">Submit</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_access_review_list" model="ir.ui.view">
+        <field name="name">nspp.access.review.list</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="nspp_role"/>
+                <field name="active"/>
+                <field name="must_change_password"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nspp_access_review" model="ir.actions.act_window">
+        <field name="name">NSPP Access Review</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_nspp_access_review_list"/>
+        <field name="domain" eval="[('group_ids', 'in', [
+            ref('nspp.group_nspp_noric'), ref('nspp.group_nspp_dsl'), ref('nspp.group_nspp_dou'),
+            ref('nspp.group_nspp_higher_authority'), ref('nspp.group_nspp_faculty'),
+            ref('nspp.group_nspp_student'), ref('nspp.group_nspp_alumni'), ref('nspp.group_nspp_employer')])]"/>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

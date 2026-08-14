@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_session_list" model="ir.ui.view">
+        <field name="name">nspp.session.list</field>
+        <field name="model">nspp.session</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nspp_session_form" model="ir.ui.view">
+        <field name="name">nspp.session.form</field>
+        <field name="model">nspp.session</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="date"/>
+                    </group>
+                    <field name="description"/>
+                    <notebook>
+                        <page string="Registrations &amp; Feedback">
+                            <field name="registration_ids" readonly="1">
+                                <list>
+                                    <field name="student_id"/>
+                                    <field name="faculty_id"/>
+                                    <field name="message"/>
+                                    <field name="feedback"/>
+                                    <field name="has_feedback"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_nspp_session" model="ir.actions.act_window">
+        <field name="name">Sessions / Workshops</field>
+        <field name="res_model">nspp.session</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_nspp_session_registration_list" model="ir.ui.view">
+        <field name="name">nspp.session.registration.list</field>
+        <field name="model">nspp.session.registration</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="student_id"/>
+                <field name="session_id"/>
+                <field name="faculty_id"/>
+                <field name="has_feedback"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nspp_session_registration_form" model="ir.ui.view">
+        <field name="name">nspp.session.registration.form</field>
+        <field name="model">nspp.session.registration</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="student_id"/>
+                            <field name="session_id"/>
+                            <field name="faculty_id"/>
+                        </group>
+                        <group>
+                            <field name="has_feedback"/>
+                            <field name="feedback_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="message"/>
+                        <field name="feedback"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_nspp_session_registration_search" model="ir.ui.view">
+        <field name="name">nspp.session.registration.search</field>
+        <field name="model">nspp.session.registration</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="student_id"/>
+                <field name="session_id"/>
+                <field name="faculty_id"/>
+                <filter string="Has Feedback" name="has_feedback" domain="[('has_feedback', '=', True)]"/>
+                <filter string="Awaiting Feedback" name="no_feedback" domain="[('has_feedback', '=', False)]"/>
+                <group>
+                    <filter string="Session" name="group_session" context="{'group_by': 'session_id'}"/>
+                    <filter string="Faculty" name="group_faculty" context="{'group_by': 'faculty_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_nspp_session_registration" model="ir.actions.act_window">
+        <field name="name">Session Registrations</field>
+        <field name="res_model">nspp.session.registration</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_nspp_session_registration_search"/>
+        <field name="context">{'search_default_group_session': 1}</field>
+    </record>
+</odoo>

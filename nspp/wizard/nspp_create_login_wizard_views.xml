@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_create_login_wizard_form" model="ir.ui.view">
+        <field name="name">nspp.create.login.wizard.form</field>
+        <field name="model">nspp.create.login.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Login">
+                <group>
+                    <field name="role"/>
+                    <field name="name"/>
+                    <field name="login" invisible="role == 'faculty'"/>
+                    <field name="student_id" invisible="role != 'student'"/>
+                    <div class="alert alert-info" role="alert" invisible="role != 'student'">
+                        The student's initial portal password will be set to their CNIC (recorded on their profile).
+                        They will be prompted to change it after first login.
+                    </div>
+                    <field name="faculty_id" invisible="role != 'faculty'"/>
+                    <div class="alert alert-info" role="alert" invisible="role != 'faculty'">
+                        The faculty member's login will be their Work Email and their initial portal password will
+                        be their Employee Code (both recorded on their profile). They will be prompted to change
+                        the password after first login.
+                    </div>
+                    <field name="employer_id" invisible="role != 'employer'"/>
+                    <field name="alumni_id" invisible="role != 'alumni'"/>
+                </group>
+                <footer>
+                    <button string="Create Login" type="object" name="action_confirm" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_nspp_create_login_wizard" model="ir.actions.act_window">
+        <field name="name">Create Login</field>
+        <field name="res_model">nspp.create.login.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
