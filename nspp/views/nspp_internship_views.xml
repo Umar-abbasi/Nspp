@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nspp_internship_organization_list" model="ir.ui.view">
+        <field name="name">nspp.internship.organization.list</field>
+        <field name="model">nspp.internship.organization</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="org_type"/>
+                <field name="industry"/>
+                <field name="city"/>
+                <field name="country"/>
+                <field name="students_placed_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nspp_internship_organization_form" model="ir.ui.view">
+        <field name="name">nspp.internship.organization.form</field>
+        <field name="model">nspp.internship.organization</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="org_type"/>
+                            <field name="industry"/>
+                            <field name="city"/>
+                            <field name="country"/>
+                            <field name="students_placed_count" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="contact_person"/>
+                            <field name="contact_designation"/>
+                            <field name="contact_email"/>
+                            <field name="contact_phone"/>
+                            <field name="supervisor_name"/>
+                            <field name="supervisor_contact"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Internships Hosted">
+                            <field name="internship_ids" readonly="1">
+                                <list>
+                                    <field name="student_id"/>
+                                    <field name="placement_status"/>
+                                    <field name="internship_status"/>
+                                    <field name="start_date"/>
+                                    <field name="actual_completion_date"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_nspp_internship_organization" model="ir.actions.act_window">
+        <field name="name">Internship Organizations</field>
+        <field name="res_model">nspp.internship.organization</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_nspp_internship_list" model="ir.ui.view">
+        <field name="name">nspp.internship.list</field>
+        <field name="model">nspp.internship</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="student_id"/>
+                <field name="organization_id"/>
+                <field name="placement_status"/>
+                <field name="internship_status"/>
+                <field name="start_date"/>
+                <field name="expected_end_date"/>
+                <field name="completed"/>
+                <field name="employment_offered"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nspp_internship_form" model="ir.ui.view">
+        <field name="name">nspp.internship.form</field>
+        <field name="model">nspp.internship</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="placement_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="student_id"/></h1>
+                    </div>
+                    <notebook>
+                        <page string="Placement">
+                            <group>
+                                <group>
+                                    <field name="organization_id"/>
+                                    <field name="preferred_city"/>
+                                    <field name="preferred_industry"/>
+                                    <field name="placement_source"/>
+                                    <field name="coordinator_id"/>
+                                </group>
+                                <group>
+                                    <field name="start_date"/>
+                                    <field name="expected_end_date"/>
+                                    <field name="placement_remarks"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Monitoring">
+                            <group>
+                                <group>
+                                    <field name="internship_status"/>
+                                    <field name="actual_start_date"/>
+                                    <field name="actual_completion_date"/>
+                                </group>
+                                <group>
+                                    <field name="mid_internship_status"/>
+                                    <field name="issues"/>
+                                    <field name="noric_remarks"/>
+                                    <field name="coordinator_remarks"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Completion &amp; Outcome">
+                            <group>
+                                <group>
+                                    <field name="completed"/>
+                                    <field name="completion_date"/>
+                                    <field name="duration_days" readonly="1"/>
+                                    <field name="final_evaluation"/>
+                                    <field name="relevant_to_degree"/>
+                                    <field name="skills_acquired"/>
+                                </group>
+                                <group>
+                                    <field name="employment_offered"/>
+                                    <field name="employment_offer_type" invisible="not employment_offered"/>
+                                    <field name="offer_accepted" invisible="not employment_offered"/>
+                                    <field name="post_internship_employer" invisible="not offer_accepted"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="student_feedback"/>
+                                <field name="organization_feedback"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_nspp_internship" model="ir.actions.act_window">
+        <field name="name">Internships</field>
+        <field name="res_model">nspp.internship</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

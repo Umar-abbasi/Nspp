@@ -8,6 +8,7 @@
                 <field name="name"/>
                 <field name="nims_code"/>
                 <field name="discipline_id"/>
+                <field name="batch_id"/>
                 <field name="employer_id"/>
                 <field name="current_company"/>
                 <field name="year_of_induction"/>
@@ -29,29 +30,119 @@
                 </header>
                 <sheet>
                     <field name="image" widget="image" class="oe_avatar"/>
-                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Alumnus Name"/></h1>
+                    </div>
                     <group>
                         <group>
+                            <field name="father_name"/>
+                            <field name="cnic"/>
+                            <field name="gender"/>
                             <field name="email"/>
                             <field name="phone"/>
-                            <field name="linkedin_url"/>
+                            <field name="address"/>
+                            <field name="city_of_residence"/>
+                            <field name="dob"/>
                             <field name="nims_code"/>
-                            <field name="cnic"/>
-                            <field name="discipline_id"/>
                             <field name="user_id" groups="nspp.group_nspp_noric"/>
                             <field name="student_id" groups="nspp.group_nspp_noric"/>
+                        </group>
+                        <group>
+                            <field name="discipline_id"/>
+                            <field name="batch_id"/>
+                            <field name="program_id"/>
+                            <field name="department_id"/>
+                            <field name="district_domicile_id"/>
+                            <field name="admission_year"/>
+                            <field name="graduation_batch_number"/>
+                            <field name="graduation_year"/>
+                            <field name="year_of_induction"/>
+                            <field name="designation"/>
+                            <field name="employment_status"/>
                             <field name="is_validated" groups="nspp.group_nspp_noric"/>
                         </group>
+                    </group>
+                    <group string="Employer / Mentoring">
                         <group>
                             <field name="employer_id"/>
                             <field name="current_company"/>
-                            <field name="year_of_induction"/>
-                            <field name="designation"/>
+                            <field name="linkedin_url"/>
+                            <field name="github_url"/>
+                        </group>
+                        <group>
                             <field name="is_mentor"/>
                             <field name="mentor_specialization" invisible="not is_mentor"/>
+                            <field name="allow_contact"/>
+                            <field name="current_city"/>
+                            <field name="current_country"/>
                         </group>
                     </group>
                     <notebook>
+                        <page string="Employment Details">
+                            <group>
+                                <field name="employment_status" widget="radio" options="{'horizontal': true}"/>
+                            </group>
+                            <group invisible="employment_status != 'internship'">
+                                <group string="Internship">
+                                    <field name="internship_type"/>
+                                    <field name="internship_company"/>
+                                    <field name="internship_designation"/>
+                                    <field name="internship_hours"/>
+                                    <field name="internship_tasks"/>
+                                    <field name="internship_progress"/>
+                                    <field name="internship_start_date"/>
+                                    <field name="internship_end_date" invisible="internship_progress != 'completed'"/>
+                                </group>
+                                <group string="HR Contact">
+                                    <field name="hr_name"/>
+                                    <field name="hr_email"/>
+                                    <field name="hr_phone"/>
+                                </group>
+                            </group>
+                            <group invisible="employment_status != 'job'">
+                                <group string="Job">
+                                    <field name="job_type"/>
+                                    <field name="job_company"/>
+                                    <field name="job_designation"/>
+                                    <field name="job_start_date"/>
+                                    <field name="job_is_current"/>
+                                    <field name="job_end_date" invisible="job_is_current"/>
+                                </group>
+                                <group string="HR Contact">
+                                    <field name="hr_name"/>
+                                    <field name="hr_email"/>
+                                    <field name="hr_phone"/>
+                                </group>
+                            </group>
+                            <group invisible="employment_status != 'self_business'">
+                                <group string="Self Business">
+                                    <field name="business_name"/>
+                                    <field name="business_email"/>
+                                    <field name="business_type"/>
+                                    <field name="business_address"/>
+                                    <field name="business_description"/>
+                                </group>
+                            </group>
+                            <group invisible="employment_status != 'higher_education'">
+                                <group string="Higher Education">
+                                    <field name="higher_education_is_local"/>
+                                    <field name="higher_education_institute_id"
+                                           domain="[('region', '=', higher_education_is_local)]"/>
+                                    <field name="higher_education_institute" placeholder="If your university isn't listed above"/>
+                                    <field name="higher_education_country" invisible="higher_education_is_local != 'international'"/>
+                                    <field name="higher_education_email"/>
+                                    <field name="higher_education_degree"/>
+                                    <field name="higher_education_program"/>
+                                </group>
+                                <group string="Higher Education (cont'd)">
+                                    <field name="higher_education_start_year"/>
+                                    <field name="higher_education_completion_year"/>
+                                    <field name="higher_education_status"/>
+                                    <field name="higher_education_funding"/>
+                                    <field name="higher_education_funding_org" invisible="higher_education_funding not in ('scholarship', 'sponsored')"/>
+                                </group>
+                            </group>
+                        </page>
                         <page string="Success Stories" groups="nspp.group_nspp_noric">
                             <field name="story_ids">
                                 <list editable="bottom">
@@ -80,6 +171,21 @@
                                     <field name="amount"/>
                                 </list>
                             </field>
+                        </page>
+                        <page string="Job Referrals">
+                            <field name="job_post_ids">
+                                <list editable="bottom">
+                                    <field name="title"/>
+                                    <field name="company_name"/>
+                                    <field name="apply_link"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Personal">
+                            <group>
+                                <field name="hobbies"/>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>

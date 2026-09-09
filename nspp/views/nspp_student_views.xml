@@ -45,6 +45,8 @@
                     <button string="Reset Password" type="object" name="action_reset_password"
                             invisible="not user_id"
                             groups="nspp.group_nspp_noric"/>
+                    <button string="Register Internship" type="object" name="action_open_new_internship"
+                            groups="nspp.group_nspp_noric"/>
                     <field name="state" widget="statusbar" statusbar_visible="student,alumni"/>
                 </header>
                 <sheet>
@@ -56,15 +58,23 @@
                         <group>
                             <field name="father_name"/>
                             <field name="cnic"/>
+                            <field name="gender"/>
                             <field name="email"/>
                             <field name="phone"/>
                             <field name="address"/>
+                            <field name="city_of_residence"/>
                             <field name="dob"/>
                             <field name="nims_code"/>
                             <field name="user_id" groups="nspp.group_nspp_noric"/>
                         </group>
                         <group>
                             <field name="discipline_id"/>
+                            <field name="batch_id"/>
+                            <field name="program_id"/>
+                            <field name="department_id"/>
+                            <field name="district_domicile_id"/>
+                            <field name="admission_year"/>
+                            <field name="expected_graduation_year"/>
                             <field name="semester"/>
                             <field name="cgpa"/>
                             <field name="employment_status"/>
@@ -84,6 +94,73 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Employment Details">
+                            <group>
+                                <field name="employment_status" widget="radio" options="{'horizontal': true}"/>
+                            </group>
+                            <group invisible="employment_status != 'internship'">
+                                <group string="Internship">
+                                    <field name="internship_type"/>
+                                    <field name="internship_company"/>
+                                    <field name="internship_designation"/>
+                                    <field name="internship_hours"/>
+                                    <field name="internship_tasks"/>
+                                    <field name="internship_progress"/>
+                                    <field name="internship_start_date"/>
+                                    <field name="internship_end_date" invisible="internship_progress != 'completed'"/>
+                                    <field name="internship_certificate" filename="internship_certificate_filename"/>
+                                    <field name="internship_certificate_filename" invisible="1"/>
+                                </group>
+                                <group string="HR Contact">
+                                    <field name="hr_name"/>
+                                    <field name="hr_email"/>
+                                    <field name="hr_phone"/>
+                                </group>
+                            </group>
+                            <group invisible="employment_status != 'job'">
+                                <group string="Job">
+                                    <field name="job_type"/>
+                                    <field name="job_company"/>
+                                    <field name="job_designation"/>
+                                    <field name="job_start_date"/>
+                                    <field name="job_is_current"/>
+                                    <field name="job_end_date" invisible="job_is_current"/>
+                                </group>
+                                <group string="HR Contact">
+                                    <field name="hr_name"/>
+                                    <field name="hr_email"/>
+                                    <field name="hr_phone"/>
+                                </group>
+                            </group>
+                            <group invisible="employment_status != 'self_business'">
+                                <group string="Self Business">
+                                    <field name="business_name"/>
+                                    <field name="business_email"/>
+                                    <field name="business_type"/>
+                                    <field name="business_address"/>
+                                    <field name="business_description"/>
+                                </group>
+                            </group>
+                            <group invisible="employment_status != 'higher_education'">
+                                <group string="Higher Education">
+                                    <field name="higher_education_is_local"/>
+                                    <field name="higher_education_institute_id"
+                                           domain="[('region', '=', higher_education_is_local)]"/>
+                                    <field name="higher_education_institute" placeholder="If your university isn't listed above"/>
+                                    <field name="higher_education_country" invisible="higher_education_is_local != 'international'"/>
+                                    <field name="higher_education_email"/>
+                                    <field name="higher_education_degree"/>
+                                    <field name="higher_education_program"/>
+                                </group>
+                                <group string="Higher Education (cont'd)">
+                                    <field name="higher_education_start_year"/>
+                                    <field name="higher_education_completion_year"/>
+                                    <field name="higher_education_status"/>
+                                    <field name="higher_education_funding"/>
+                                    <field name="higher_education_funding_org" invisible="higher_education_funding not in ('scholarship', 'sponsored')"/>
+                                </group>
+                            </group>
+                        </page>
                         <page string="Skills">
                             <group>
                                 <field name="communication_skills"/>
@@ -105,12 +182,63 @@
                         <page string="Work Experience">
                             <field name="work_experience_ids">
                                 <list editable="bottom">
+                                    <field name="entry_type"/>
                                     <field name="company_name"/>
                                     <field name="designation"/>
                                     <field name="job_start"/>
-                                    <field name="job_end"/>
+                                    <field name="job_end" invisible="is_current"/>
                                     <field name="is_current"/>
+                                    <field name="hr_email"/>
+                                    <field name="hr_phone"/>
                                 </list>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="entry_type"/>
+                                            <field name="company_name"/>
+                                            <field name="designation"/>
+                                            <field name="job_start"/>
+                                            <field name="job_end" invisible="is_current"/>
+                                            <field name="is_current"/>
+                                        </group>
+                                        <group invisible="entry_type not in ('internship', 'job')" string="HR Contact">
+                                            <field name="hr_name"/>
+                                            <field name="hr_email"/>
+                                            <field name="hr_phone"/>
+                                        </group>
+                                    </group>
+                                    <group invisible="entry_type != 'internship'" string="Internship Details">
+                                        <field name="internship_type"/>
+                                        <field name="internship_hours"/>
+                                        <field name="internship_progress"/>
+                                        <field name="internship_tasks"/>
+                                    </group>
+                                    <group invisible="entry_type != 'job'" string="Job Details">
+                                        <field name="job_type"/>
+                                    </group>
+                                    <group invisible="entry_type != 'self_business'" string="Self Business Details">
+                                        <field name="business_email"/>
+                                        <field name="business_type"/>
+                                        <field name="business_address"/>
+                                        <field name="business_description"/>
+                                    </group>
+                                    <group invisible="entry_type != 'higher_education'" string="Higher Education Details">
+                                        <field name="higher_education_is_local"/>
+                                        <field name="higher_education_institute_id"/>
+                                        <field name="higher_education_institute"/>
+                                        <field name="higher_education_country" invisible="higher_education_is_local != 'international'"/>
+                                        <field name="higher_education_email"/>
+                                        <field name="higher_education_degree"/>
+                                        <field name="higher_education_start_year"/>
+                                        <field name="higher_education_completion_year"/>
+                                        <field name="higher_education_status"/>
+                                        <field name="higher_education_funding"/>
+                                        <field name="higher_education_funding_org"/>
+                                    </group>
+                                    <group invisible="entry_type != False" string="Notes">
+                                        <field name="description"/>
+                                    </group>
+                                </form>
                             </field>
                         </page>
                         <page string="Education History">
@@ -161,6 +289,19 @@
                                     <field name="discipline_id"/>
                                     <field name="category_id"/>
                                     <field name="subcategory_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Internship Records">
+                            <field name="internship_record_ids" readonly="1">
+                                <list>
+                                    <field name="organization_id"/>
+                                    <field name="placement_status"/>
+                                    <field name="internship_status"/>
+                                    <field name="start_date"/>
+                                    <field name="actual_completion_date"/>
+                                    <field name="completed"/>
+                                    <field name="employment_offered"/>
                                 </list>
                             </field>
                         </page>

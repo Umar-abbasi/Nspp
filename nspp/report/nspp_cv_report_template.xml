@@ -259,6 +259,107 @@
                 </div>
                 </t>
 
+                <!-- ============================== ATS-OPTIMIZED ============================== -->
+                <!-- Deliberately plain: single column, no tables/columns/icons/colors, standard
+                     font, literal ALL-CAPS section headers, "Company — Role (Start – End)" line
+                     format. This is the layout least likely to get mis-parsed or dropped by an
+                     Applicant Tracking System, at the cost of visual flair. -->
+                <t t-if="o.cv_template == 'ats'">
+                <div class="page nspp-cv-ats">
+                    <style>
+                        .nspp-cv-ats { font-family: Arial, Helvetica, sans-serif; color: #000; padding: 10px 24px; font-size: 12px; line-height: 1.4; }
+                        .nspp-cv-ats h1 { font-size: 20px; font-weight: bold; margin: 0 0 2px 0; }
+                        .nspp-cv-ats .subtitle { font-size: 12px; margin-bottom: 8px; }
+                        .nspp-cv-ats .contact-line { margin-bottom: 14px; }
+                        .nspp-cv-ats h2 { font-size: 13px; font-weight: bold; text-transform: uppercase; margin: 14px 0 6px 0; border-bottom: 1px solid #000; padding-bottom: 2px; }
+                        .nspp-cv-ats .entry { margin-bottom: 8px; }
+                        .nspp-cv-ats .entry-title { font-weight: bold; }
+                        .nspp-cv-ats ul { margin: 2px 0 0 18px; padding: 0; }
+                        .nspp-cv-ats li { margin-bottom: 2px; }
+                    </style>
+
+                    <h1 t-esc="o.name"/>
+                    <div class="subtitle">
+                        <t t-esc="o.discipline_id.name or ''"/>
+                        <t t-if="o.semester"> — Semester <t t-esc="o.semester"/></t>
+                    </div>
+                    <div class="contact-line">
+                        <t t-if="o.phone">Phone: <t t-esc="o.phone"/> | </t>
+                        <t t-if="o.email">Email: <t t-esc="o.email"/> | </t>
+                        <t t-if="o.address">Address: <t t-esc="o.address"/> | </t>
+                        <t t-if="o.linkedin_url">LinkedIn: <t t-esc="o.linkedin_url"/> | </t>
+                        <t t-if="o.github_url">GitHub: <t t-esc="o.github_url"/></t>
+                    </div>
+
+                    <h2>Summary</h2>
+                    <div>
+                        <t t-esc="o.discipline_id.name or 'Computer Science'"/> student at NUTECH
+                        <t t-if="o.cgpa"> with a CGPA of <t t-esc="'%.2f' % o.cgpa"/></t>.
+                        <t t-if="o.work_experience_ids"> Experienced in <t t-esc="', '.join(w.company_name for w in o.work_experience_ids if w.company_name)"/>.</t>
+                    </div>
+
+                    <h2>Education</h2>
+                    <div class="entry">
+                        <div class="entry-title"><t t-esc="o.discipline_id.name or 'Current Program'"/> — NUTECH</div>
+                        <div>
+                            <t t-if="o.semester">Semester <t t-esc="o.semester"/></t>
+                            <t t-if="o.cgpa"> — CGPA <t t-esc="'%.2f' % o.cgpa"/></t>
+                        </div>
+                    </div>
+                    <div class="entry" t-foreach="o.education_ids" t-as="edu">
+                        <div class="entry-title"><t t-esc="edu.degree_type_name()"/> — <t t-esc="edu.institute_name()"/></div>
+                        <div>
+                            <t t-esc="edu.start_date"/> - <t t-esc="'Present' if edu.is_current else edu.end_date"/>
+                            <t t-if="edu.discipline_id"> — <t t-esc="edu.discipline_id.name"/></t>
+                        </div>
+                    </div>
+
+                    <h2 t-if="o.work_experience_ids">Work Experience</h2>
+                    <div class="entry" t-foreach="o.work_experience_ids" t-as="w">
+                        <div class="entry-title">
+                            <t t-esc="w.company_name"/><t t-if="w.designation"> — <t t-esc="w.designation"/></t>
+                            (<t t-esc="w.job_start"/> - <t t-esc="'Present' if w.is_current else w.job_end"/>)
+                        </div>
+                        <div t-if="w.description" t-field="w.description"/>
+                    </div>
+
+                    <h2 t-if="o.project_ids">Projects</h2>
+                    <div class="entry" t-foreach="o.project_ids" t-as="p">
+                        <div class="entry-title" t-esc="p.title"/>
+                        <div t-if="p.description" t-field="p.description"/>
+                    </div>
+
+                    <h2>Skills</h2>
+                    <div>
+                        <t t-esc="', '.join([label for label in [
+                            o.communication_skills and ('Communication: %s' % o.communication_skills),
+                            o.time_management and ('Time Management: %s' % o.time_management),
+                            o.solution_mindset and ('Solution Mindset: %s' % o.solution_mindset),
+                            o.professionalism and ('Professionalism: %s' % o.professionalism),
+                        ] if label])"/>
+                    </div>
+                    <ul t-if="o.skill_ids">
+                        <li t-foreach="o.skill_ids" t-as="sk"><t t-esc="sk.name"/> — <t t-esc="sk.level"/></li>
+                    </ul>
+
+                    <h2 t-if="o.certificate_ids">Certificates</h2>
+                    <ul t-if="o.certificate_ids">
+                        <li t-foreach="o.certificate_ids" t-as="c">
+                            <t t-esc="c.name"/><t t-if="c.issuing_organization"> — <t t-esc="c.issuing_organization"/></t>
+                            <t t-if="c.issue_date"> (<t t-esc="c.issue_date"/>)</t>
+                        </li>
+                    </ul>
+
+                    <h2 t-if="o.language_ids">Languages</h2>
+                    <div t-if="o.language_ids">
+                        <t t-esc="', '.join('%s (%s)' % (l.language, l.proficiency) for l in o.language_ids)"/>
+                    </div>
+
+                    <h2 t-if="o.hobbies">Interests</h2>
+                    <div t-if="o.hobbies" t-esc="o.hobbies"/>
+                </div>
+                </t>
+
             </t>
         </t>
     </template>

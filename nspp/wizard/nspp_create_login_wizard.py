@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 ROLE_GROUP_XMLID = {
@@ -40,6 +40,48 @@ class NsppCreateLoginWizard(models.TransientModel):
     alumni_id = fields.Many2one('nspp.alumni', string='Existing Alumni Profile',
                                  domain=[('user_id', '=', False)])
 
+    initial_password_hint = fields.Char(
+        string='Initial Password Will Be', compute='_compute_initial_password_hint',
+        help='Shown for confirmation only — set automatically from the profile, not editable here.')
+
+    @api.depends('role', 'student_id', 'faculty_id', 'alumni_id')
+    def _compute_initial_password_hint(self):
+        for wiz in self:
+            if wiz.role == 'student' and wiz.student_id:
+                wiz.initial_password_hint = wiz.student_id.cnic or '(CNIC not recorded yet)'
+            elif wiz.role == 'faculty' and wiz.faculty_id:
+                wiz.initial_password_hint = wiz.faculty_id.employee_code or '(Employee Code not recorded yet)'
+            elif wiz.role == 'alumni' and wiz.alumni_id:
+                wiz.initial_password_hint = wiz.alumni_id.nims_code or '(NIMS Code not recorded yet)'
+            else:
+                wiz.initial_password_hint = ''
+
+    # Selecting a profile fills in Name/Login from its own data so NORIC doesn't have to
+    # retype what's already on file — still editable afterward if it needs correcting.
+    @api.onchange('student_id')
+    def _onchange_student_id(self):
+        if self.student_id:
+            self.name = self.student_id.name
+            self.login = self.student_id.nims_code or self.login
+
+    @api.onchange('faculty_id')
+    def _onchange_faculty_id(self):
+        if self.faculty_id:
+            self.name = self.faculty_id.name
+            self.login = self.faculty_id.work_email or self.faculty_id.email or self.login
+
+    @api.onchange('alumni_id')
+    def _onchange_alumni_id(self):
+        if self.alumni_id:
+            self.name = self.alumni_id.name
+            self.login = self.alumni_id.email or self.login
+
+    @api.onchange('employer_id')
+    def _onchange_employer_id(self):
+        if self.employer_id:
+            self.name = self.employer_id.company_name
+            self.login = self.employer_id.email or self.login
+
     def action_confirm(self):
         self.ensure_one()
         group_xmlid = ROLE_GROUP_XMLID[self.role]
@@ -68,8 +110,13 @@ class NsppCreateLoginWizard(models.TransientModel):
         if self.role == 'student':
             if not self.student_id:
                 raise UserError('Select the existing student profile to attach this login to.')
+            if not self.student_id.nims_code:
+                raise UserError('Record the student\'s Nutech ID on their profile first — it is used as their portal login.')
             if not self.student_id.cnic:
                 raise UserError('Record the student\'s CNIC on their profile first — it is used as their initial portal password.')
+            login = self.student_id.nims_code
+            user_vals['login'] = login
+            user_vals['email'] = self.student_id.email or False
             user_vals['password'] = self.student_id.cnic
             user_vals['must_change_password'] = True
         elif self.role == 'faculty':

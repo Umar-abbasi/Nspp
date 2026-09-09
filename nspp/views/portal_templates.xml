@@ -121,17 +121,8 @@
                         <a href="/my/sessions" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_sessions' else ''}">
                             <i class="fa fa-calendar-check-o"/><span>My Sessions</span>
                         </a>
-                        <a href="/my/office-hours" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_office_hours' else ''}">
-                            <i class="fa fa-clock-o"/><span>Office Hours</span>
-                        </a>
                         <a href="/my/jobs" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_jobs' else ''}">
                             <i class="fa fa-briefcase"/><span>Job Board</span>
-                        </a>
-                        <a href="/my/alumni" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_alumni' else ''}">
-                            <i class="fa fa-users"/><span>Alumni Directory</span>
-                        </a>
-                        <a href="/my/employers" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_employers' else ''}">
-                            <i class="fa fa-building"/><span>Employer Directory</span>
                         </a>
                         <a href="/my/students" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_students' else ''}">
                             <i class="fa fa-user-circle-o"/><span>Peer Directory</span>
@@ -143,9 +134,6 @@
                     </a>
                     <a href="/my/security" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'home' else ''}">
                         <i class="fa fa-shield"/><span>Connection &amp; Security</span>
-                    </a>
-                    <a href="/my/security/activity" t-attf-class="nspp-sidebar__link #{'active' if page_name == 'nspp_security_activity' else ''}">
-                        <i class="fa fa-history"/><span>Login Activity</span>
                     </a>
                 </nav>
                 <div class="nspp-sidebar__footer">
@@ -269,32 +257,8 @@
                     </div>
 
                     <div class="nspp-card">
-                        <div class="nspp-section-title"><i class="fa fa-briefcase"/>Placement Status</div>
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <div class="text-muted small">Interview Status</div>
-                                <span t-attf-class="badge #{'bg-success' if student.interview_status == 'successful' else 'bg-secondary'}">
-                                    <t t-esc="interview_statuses.get(student.interview_status)"/>
-                                </span>
-                            </div>
-                            <div class="col-md-4" t-if="student.employer_id">
-                                <div class="text-muted small">Selected By</div>
-                                <div t-esc="student.employer_id.company_name"/>
-                            </div>
-                        </div>
-                        <div t-if="student.feedback" class="mt-3">
-                            <div class="text-muted small">Employer Feedback</div>
-                            <p class="mb-0" t-esc="student.feedback"/>
-                        </div>
-                        <div t-if="student.dou_comment" class="mt-3">
-                            <div class="text-muted small">DoU Comment</div>
-                            <p class="mb-0" t-esc="student.dou_comment"/>
-                        </div>
-                    </div>
-
-                    <div class="nspp-card">
                         <div class="nspp-section-title"><i class="fa fa-address-card"/>Identity</div>
-                        <form action="/my/profile/update" method="post" enctype="multipart/form-data">
+                        <form action="/my/profile/update" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <div class="row g-3">
                                 <div class="col-md-6">
@@ -343,15 +307,15 @@
                                     <input type="text" name="github_url" class="form-control" placeholder="https://github.com/..." t-att-value="student.github_url"/>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label"><i class="fa fa-briefcase me-1"/>Employment Status</label>
-                                    <select name="employment_status" class="form-select">
-                                        <option value="unemployed" t-att-selected="student.employment_status == 'unemployed' or None">Unemployed / Job Seeking</option>
-                                        <option value="employed" t-att-selected="student.employment_status == 'employed' or None">Employed</option>
-                                        <option value="self_employed" t-att-selected="student.employment_status == 'self_employed' or None">Self Employed</option>
+                                    <label class="form-label">District of Domicile</label>
+                                    <select name="district_domicile_id" class="form-select">
+                                        <option value="">-</option>
+                                        <t t-foreach="districts" t-as="dist">
+                                            <option t-att-value="dist.id" t-att-selected="student.district_domicile_id.id == dist.id">
+                                                <t t-esc="dist.name"/>
+                                            </option>
+                                        </t>
                                     </select>
-                                    <div class="form-text" t-if="student.state == 'alumni'">
-                                        Keeping this as "Job Seeking" is what makes your profile visible to employers browsing candidates.
-                                    </div>
                                 </div>
                             </div>
                             <button type="submit" class="btn nspp-btn-primary text-white mt-4">Save</button>
@@ -435,59 +399,313 @@
 
                 <!-- Work Experience -->
                 <div class="tab-pane fade" id="tab-work">
+
                     <div class="nspp-card">
-                        <div class="nspp-section-title"><i class="fa fa-briefcase"/>Work Experience</div>
-                        <div t-if="not student.work_experience_ids" class="text-muted mb-3">No work experience added yet.</div>
-                        <div t-foreach="student.work_experience_ids" t-as="work" class="nspp-entry-card">
-                            <div>
-                                <h6 t-esc="work.designation or work.company_name"/>
-                                <small t-esc="work.company_name"/><br/>
-                                <small t-if="work.job_start or work.job_end or work.is_current">
-                                    <t t-esc="work.job_start"/> — <t t-esc="'Present' if work.is_current else work.job_end"/>
-                                </small>
-                                <div t-if="work.description" class="mb-0 mt-1" t-field="work.description"/>
+                        <div class="nspp-section-title"><i class="fa fa-briefcase"/>Placement Status</div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="text-muted small">Interview Status</div>
+                                <span t-attf-class="badge #{'bg-success' if student.interview_status == 'successful' else 'bg-secondary'}">
+                                    <t t-esc="interview_statuses.get(student.interview_status)"/>
+                                </span>
                             </div>
-                            <form t-attf-action="/my/profile/work/#{work.id}/delete" method="post">
+                            <div class="col-md-4" t-if="student.employer_id">
+                                <div class="text-muted small">Selected By</div>
+                                <div t-esc="student.employer_id.company_name"/>
+                            </div>
+                        </div>
+                        <div t-if="student.feedback" class="mt-3">
+                            <div class="text-muted small">Employer Feedback</div>
+                            <p class="mb-0" t-esc="student.feedback"/>
+                        </div>
+                        <div t-if="student.dou_comment" class="mt-3">
+                            <div class="text-muted small">DoU Comment</div>
+                            <p class="mb-0" t-esc="student.dou_comment"/>
+                        </div>
+                    </div>
+
+                    <div class="nspp-card" t-if="student.internship_record_ids">
+                        <div class="nspp-section-title"><i class="fa fa-graduation-cap"/>Internship Records</div>
+                        <div t-foreach="student.internship_record_ids" t-as="internship" class="nspp-entry-card d-block">
+                            <div class="d-flex justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <h6 t-esc="internship.organization_id.name or 'Internship'"/>
+                                    <span class="badge bg-secondary"><t t-esc="dict(internship._fields['placement_status'].selection).get(internship.placement_status)"/></span>
+                                    <span class="badge bg-secondary"><t t-esc="dict(internship._fields['internship_status'].selection).get(internship.internship_status)"/></span>
+                                    <br/>
+                                    <small t-if="internship.start_date">
+                                        <t t-esc="internship.start_date"/> — <t t-esc="internship.actual_completion_date or internship.expected_end_date or 'ongoing'"/>
+                                    </small>
+                                </div>
+                            </div>
+                            <form t-attf-action="/my/profile/internship/#{internship.id}/feedback" method="post" class="mt-2">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
+                                <label class="form-label small mb-0">Your Feedback</label>
+                                <textarea name="feedback" class="form-control form-control-sm" rows="2"><t t-esc="internship.student_feedback"/></textarea>
+                                <button type="submit" class="btn btn-sm nspp-btn-primary text-white mt-2">Save Feedback</button>
                             </form>
                         </div>
+                    </div>
 
-                        <hr/>
-                        <h6 class="mt-3">Add Work Experience</h6>
-                        <form action="/my/profile/work/new" method="post">
+                    <div class="nspp-card">
+                        <div class="nspp-section-title"><i class="fa fa-briefcase"/>Employment Details</div>
+                        <div t-if="employment_error" class="alert alert-danger" role="alert">
+                            Please upload your internship certificate before saving an Internship status.
+                        </div>
+                        <form action="/my/profile/update" method="post" enctype="multipart/form-data">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Company</label>
-                                    <input type="text" name="company_name" class="form-control" required="required"/>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Designation</label>
-                                    <input type="text" name="designation" class="form-control"/>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Start Date</label>
-                                    <input type="date" name="job_start" class="form-control"/>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">End Date</label>
-                                    <input type="date" name="job_end" id="work-end-date" class="form-control"/>
-                                </div>
-                                <div class="col-12">
-                                    <div class="form-check">
-                                        <input type="checkbox" name="is_current" value="1" class="form-check-input nspp-current-toggle" data-target="#work-end-date" id="work-is-current"/>
-                                        <label class="form-check-label" for="work-is-current">Currently working here (leave End Date blank)</label>
+                                    <label class="form-label"><i class="fa fa-briefcase me-1"/>Employment Status</label>
+                                    <select name="employment_status" class="form-select nspp-employment-select">
+                                        <option value="unemployed" t-att-selected="student.employment_status == 'unemployed' or None">Unemployed / Job Seeking</option>
+                                        <option value="internship" t-att-selected="student.employment_status == 'internship' or None">Internship</option>
+                                        <option value="job" t-att-selected="student.employment_status == 'job' or None">Job</option>
+                                        <t t-if="student.state == 'alumni'">
+                                            <option value="self_business" t-att-selected="student.employment_status == 'self_business' or None">Self Business</option>
+                                            <option value="higher_education" t-att-selected="student.employment_status == 'higher_education' or None">Higher Education</option>
+                                        </t>
+                                    </select>
+                                    <div class="form-text" t-if="student.state == 'alumni'">
+                                        Keeping this as "Job Seeking" is what makes your profile visible to employers browsing candidates.
                                     </div>
                                 </div>
-                                <div class="col-12">
-                                    <label class="form-label">Description</label>
-                                    <textarea name="description" class="form-control nspp-rte" rows="2"/>
+                            </div>
+
+                            <div class="nspp-employment-section mt-3" data-employment="internship">
+                                <hr/>
+                                <h6>Internship Details</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Internship Type</label>
+                                        <select name="internship_type" class="form-select">
+                                            <option value="">-</option>
+                                            <option value="paid" t-att-selected="student.internship_type == 'paid' or None">Paid</option>
+                                            <option value="unpaid" t-att-selected="student.internship_type == 'unpaid' or None">Unpaid</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Company / Organization</label>
+                                        <input type="text" name="internship_company" class="form-control" t-att-value="student.internship_company"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Designation / Role</label>
+                                        <input type="text" name="internship_designation" class="form-control" t-att-value="student.internship_designation"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Hours (per week)</label>
+                                        <input type="number" step="0.5" name="internship_hours" class="form-control" t-att-value="student.internship_hours"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Tasks / Responsibilities</label>
+                                        <textarea name="internship_tasks" class="form-control" rows="3"><t t-esc="student.internship_tasks"/></textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Progress</label>
+                                        <select name="internship_progress" class="form-select">
+                                            <option value="in_progress" t-att-selected="student.internship_progress == 'in_progress' or None">In Progress</option>
+                                            <option value="completed" t-att-selected="student.internship_progress == 'completed' or None">Completed</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Start Date</label>
+                                        <input type="date" name="internship_start_date" class="form-control" t-att-value="student.internship_start_date"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">End Date</label>
+                                        <input type="date" name="internship_end_date" class="form-control" t-att-value="student.internship_end_date"/>
+                                        <div class="form-text">Leave blank while still In Progress.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Internship Certificate <span class="text-danger">*</span></label>
+                                        <input type="file" name="internship_certificate" class="form-control"/>
+                                        <div class="form-text" t-if="student.internship_certificate_filename">
+                                            Current file:
+                                            <a t-attf-href="/web/content/nspp.student/#{student.id}/internship_certificate/#{student.internship_certificate_filename}?download=true"
+                                               target="_blank"><t t-esc="student.internship_certificate_filename"/></a>
+                                        </div>
+                                        <div class="form-text">Required before marking Progress as Completed.</div>
+                                    </div>
                                 </div>
                             </div>
-                            <button type="submit" class="btn nspp-btn-primary text-white mt-3">Add</button>
+
+                            <div class="nspp-employment-section mt-3" data-employment="job">
+                                <hr/>
+                                <h6>Job Details</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Job Type</label>
+                                        <select name="job_type" class="form-select">
+                                            <option value="">-</option>
+                                            <option value="government" t-att-selected="student.job_type == 'government' or None">Government</option>
+                                            <option value="armed_forces" t-att-selected="student.job_type == 'armed_forces' or None">Armed Forces</option>
+                                            <option value="private_sector" t-att-selected="student.job_type == 'private_sector' or None">Private Sector</option>
+                                            <option value="contract" t-att-selected="student.job_type == 'contract' or None">Contract</option>
+                                            <option value="freelancing" t-att-selected="student.job_type == 'freelancing' or None">Freelancing</option>
+                                            <option value="family_business" t-att-selected="student.job_type == 'family_business' or None">Family Business</option>
+                                            <option value="other" t-att-selected="student.job_type == 'other' or None">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Employer / Company Name</label>
+                                        <input type="text" name="job_company" class="form-control" t-att-value="student.job_company"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Job Designation / Role</label>
+                                        <input type="text" name="job_designation" class="form-control" t-att-value="student.job_designation"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Start Date</label>
+                                        <input type="date" name="job_start_date" class="form-control" t-att-value="student.job_start_date"/>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">End Date</label>
+                                        <input type="date" name="job_end_date" id="job-end-date" class="form-control" t-att-value="student.job_end_date"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <input type="hidden" name="job_is_current_submitted" value="1"/>
+                                        <div class="form-check">
+                                            <input type="checkbox" name="job_is_current" value="1" class="form-check-input nspp-current-toggle"
+                                                   data-target="#job-end-date" id="job-is-current" t-att-checked="student.job_is_current or None"/>
+                                            <label class="form-check-label" for="job-is-current">Currently working here (leave End Date blank)</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="nspp-employment-section mt-3" data-employment="internship,job">
+                                <hr/>
+                                <h6>HR Contact</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">HR Name</label>
+                                        <input type="text" name="hr_name" class="form-control" t-att-value="student.hr_name"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">HR Email</label>
+                                        <input type="text" name="hr_email" class="form-control" t-att-value="student.hr_email"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">HR Contact Number</label>
+                                        <input type="text" name="hr_phone" class="form-control" t-att-value="student.hr_phone"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="nspp-employment-section mt-3" data-employment="self_business">
+                                <hr/>
+                                <h6>Business Details</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Business Name</label>
+                                        <input type="text" name="business_name" class="form-control" t-att-value="student.business_name"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Business Email</label>
+                                        <input type="text" name="business_email" class="form-control" t-att-value="student.business_email"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Business Type / Industry</label>
+                                        <input type="text" name="business_type" class="form-control" t-att-value="student.business_type"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Business Address</label>
+                                        <input type="text" name="business_address" class="form-control" t-att-value="student.business_address"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Business Description</label>
+                                        <textarea name="business_description" class="form-control" rows="2"><t t-esc="student.business_description"/></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="nspp-employment-section mt-3" data-employment="higher_education">
+                                <hr/>
+                                <h6>Higher Education Details</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Local / International</label>
+                                        <select name="higher_education_is_local" class="form-select nspp-heduc-select">
+                                            <option value="local" t-att-selected="student.higher_education_is_local != 'international' or None">Local (Pakistan)</option>
+                                            <option value="international" t-att-selected="student.higher_education_is_local == 'international' or None">International</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">University Email</label>
+                                        <input type="text" name="higher_education_email" class="form-control" t-att-value="student.higher_education_email"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">University</label>
+                                        <select name="higher_education_institute_id" class="form-select nspp-heduc-institute-select">
+                                            <option value="">-</option>
+                                            <t t-foreach="institutes" t-as="inst">
+                                                <option t-att-value="inst.id" t-att-data-region="inst.region"
+                                                        t-att-selected="student.higher_education_institute_id.id == inst.id">
+                                                    <t t-esc="inst.name"/>
+                                                </option>
+                                            </t>
+                                        </select>
+                                        <div class="form-text">Not listed? Type it below instead.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">University (If Not Listed)</label>
+                                        <input type="text" name="higher_education_institute" class="form-control" t-att-value="student.higher_education_institute"/>
+                                    </div>
+                                    <div class="col-md-6 nspp-heduc-section" data-heduc="international">
+                                        <label class="form-label">Country</label>
+                                        <input type="text" name="higher_education_country" class="form-control" t-att-value="student.higher_education_country"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Degree</label>
+                                        <select name="higher_education_degree" class="form-select">
+                                            <option value="">-</option>
+                                            <option value="masters" t-att-selected="student.higher_education_degree == 'masters' or None">Masters</option>
+                                            <option value="ms" t-att-selected="student.higher_education_degree == 'ms' or None">MS</option>
+                                            <option value="mphil" t-att-selected="student.higher_education_degree == 'mphil' or None">MPhil</option>
+                                            <option value="phd" t-att-selected="student.higher_education_degree == 'phd' or None">PhD</option>
+                                            <option value="other" t-att-selected="student.higher_education_degree == 'other' or None">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Program / Subject</label>
+                                        <input type="text" name="higher_education_program" class="form-control" t-att-value="student.higher_education_program"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Start Year</label>
+                                        <input type="text" name="higher_education_start_year" class="form-control" t-att-value="student.higher_education_start_year"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Expected Completion Year</label>
+                                        <input type="text" name="higher_education_completion_year" class="form-control" t-att-value="student.higher_education_completion_year"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Status</label>
+                                        <select name="higher_education_status" class="form-select">
+                                            <option value="continuing" t-att-selected="student.higher_education_status == 'continuing' or None">Continuing</option>
+                                            <option value="completed" t-att-selected="student.higher_education_status == 'completed' or None">Completed</option>
+                                            <option value="discontinued" t-att-selected="student.higher_education_status == 'discontinued' or None">Discontinued</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Funding</label>
+                                        <select name="higher_education_funding" class="form-select">
+                                            <option value="self" t-att-selected="student.higher_education_funding == 'self' or None">Self</option>
+                                            <option value="scholarship" t-att-selected="student.higher_education_funding == 'scholarship' or None">Scholarship</option>
+                                            <option value="sponsored" t-att-selected="student.higher_education_funding == 'sponsored' or None">Sponsored</option>
+                                            <option value="other" t-att-selected="student.higher_education_funding == 'other' or None">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Scholarship / Funding Organization</label>
+                                        <input type="text" name="higher_education_funding_org" class="form-control" t-att-value="student.higher_education_funding_org"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn nspp-btn-primary text-white mt-4">Save</button>
                         </form>
                     </div>
+
                 </div>
 
                 <!-- Projects -->
@@ -837,12 +1055,12 @@
                     <div class="nspp-card">
                         <div class="nspp-section-title"><i class="fa fa-language"/>Languages</div>
                         <div t-if="not student.language_ids" class="text-muted mb-3">No languages added yet.</div>
-                        <div t-foreach="student.language_ids" t-as="lang" class="nspp-entry-card">
+                        <div t-foreach="student.language_ids" t-as="student_lang" class="nspp-entry-card">
                             <div>
-                                <h6 t-esc="languages.get(lang.language)"/>
-                                <small t-esc="proficiencies.get(lang.proficiency)"/>
+                                <h6 t-esc="languages.get(student_lang.language)"/>
+                                <small t-esc="proficiencies.get(student_lang.proficiency)"/>
                             </div>
-                            <form t-attf-action="/my/profile/language/#{lang.id}/delete" method="post">
+                            <form t-attf-action="/my/profile/language/#{student_lang.id}/delete" method="post">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"/></button>
                             </form>
@@ -1210,9 +1428,11 @@
                 <div class="col-md-3"><div class="nspp-card text-center"><h2 t-esc="validated_count"/><div class="text-muted">Validated</div></div></div>
                 <div class="col-md-3"><div class="nspp-card text-center"><h2 t-esc="pending_count"/><div class="text-muted">Pending Validation</div></div></div>
                 <div class="col-md-3"><div class="nspp-card text-center"><h2 t-esc="interview_successful_count"/><div class="text-muted">Interview Success</div></div></div>
-                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="employed_count"/><div class="text-muted">Employed</div></div></div>
+                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="job_count"/><div class="text-muted">Job</div></div></div>
+                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="internship_count"/><div class="text-muted">Internship</div></div></div>
                 <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="unemployed_count"/><div class="text-muted">Unemployed</div></div></div>
-                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="self_employed_count"/><div class="text-muted">Self Employed</div></div></div>
+                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="self_business_count"/><div class="text-muted">Self Business</div></div></div>
+                <div class="col-md-4"><div class="nspp-card text-center"><h2 t-esc="higher_education_count"/><div class="text-muted">Higher Education</div></div></div>
             </div>
         </t>
     </template>
@@ -1320,13 +1540,17 @@
 
                 <form action="/my/cv/template" method="post" class="row g-2 mb-3">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <div class="col-auto" t-foreach="[('classic', 'Classic'), ('modern', 'Modern'), ('minimal', 'Minimal')]" t-as="tpl">
+                    <div class="col-auto" t-foreach="[('classic', 'Classic'), ('modern', 'Modern'), ('minimal', 'Minimal'), ('ats', 'ATS-Optimized')]" t-as="tpl">
                         <button type="submit" name="cv_template" t-att-value="tpl[0]"
                                 t-attf-class="btn #{'nspp-btn-primary text-white' if student.cv_template == tpl[0] else 'btn-outline-secondary'}">
                             <t t-esc="tpl[1]"/>
                         </button>
                     </div>
                 </form>
+                <p class="text-muted" t-if="student.cv_template == 'ats'">
+                    <i class="fa fa-info-circle me-1"/>Single-column, plain-text layout with no tables or graphics —
+                    use this one when uploading to a company's online application system to avoid your CV being misread.
+                </p>
 
                 <a t-attf-href="/report/pdf/nspp.report_nspp_student_cv/#{student.id}?download=true"
                    class="btn nspp-btn-primary text-white mb-3">
@@ -1679,6 +1903,19 @@
         </t>
     </template>
 
+    <!-- Shown instead of the directory while it's turned off (default) -->
+    <template id="portal_alumni_directory_disabled" name="Alumni Directory">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div class="nspp-card">
+                <div class="nspp-section-title"><i class="fa fa-lock"/>Alumni Directory</div>
+                <p class="text-muted mb-0">
+                    The alumni directory is not currently enabled. Contact NORIC if you believe this is needed.
+                </p>
+            </div>
+        </t>
+    </template>
+
     <!-- Alumni directory -->
     <template id="portal_my_alumni" name="Alumni Directory">
         <t t-call="portal.portal_layout">
@@ -1810,6 +2047,7 @@
 
             <ul class="nav nspp-tabs" role="tablist">
                 <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-personal"><i class="fa fa-user"/>Personal</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-work"><i class="fa fa-briefcase"/>Work Experience</a></li>
                 <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-career"><i class="fa fa-line-chart"/>Career Timeline</a></li>
                 <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-giveback"><i class="fa fa-heart"/>Give Back</a></li>
                 <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-stories"><i class="fa fa-star"/>Success Stories</a></li>
@@ -1817,34 +2055,6 @@
 
             <div class="tab-content">
                 <div class="tab-pane fade show active" id="tab-personal">
-                <div class="nspp-card" t-if="alumni.student_id">
-                    <div class="nspp-section-title"><i class="fa fa-briefcase"/>Job Search Status</div>
-                    <t t-if="alumni_job_seeking">
-                        <p class="text-muted">
-                            You're marked as <strong>job seeking</strong>, so employers browsing candidates can see your profile.
-                            <a href="/my/profile">Build or update your CV</a> to improve your chances.
-                        </p>
-                    </t>
-                    <t t-else="">
-                        <p class="text-muted">
-                            You're currently marked as <strong><t t-esc="dict([('employed', 'Employed'), ('self_employed', 'Self Employed')]).get(alumni.student_id.employment_status, 'not job seeking')"/></strong>,
-                            so your profile is hidden from employer searches.
-                        </p>
-                    </t>
-                    <form action="/my/alumni/profile/employment-status" method="post" class="d-flex gap-2 align-items-end flex-wrap">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <div>
-                            <label class="form-label small mb-0">Employment Status</label>
-                            <select name="employment_status" class="form-select form-select-sm">
-                                <option value="unemployed" t-att-selected="alumni.student_id.employment_status == 'unemployed' or None">Unemployed / Job Seeking</option>
-                                <option value="employed" t-att-selected="alumni.student_id.employment_status == 'employed' or None">Employed</option>
-                                <option value="self_employed" t-att-selected="alumni.student_id.employment_status == 'self_employed' or None">Self Employed</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-sm nspp-btn-primary text-white">Update</button>
-                    </form>
-                </div>
-
                 <div class="nspp-card">
                     <div class="nspp-section-title"><i class="fa fa-address-card"/>Personal &amp; Contact</div>
                     <form action="/my/alumni/profile/update" method="post" enctype="multipart/form-data">
@@ -1896,6 +2106,17 @@
                                        placeholder="If your employer isn't a registered NSPP partner"
                                        t-att-value="alumni.current_company"/>
                             </div>
+                            <div class="col-md-6">
+                                <label class="form-label">District of Domicile</label>
+                                <select name="district_domicile_id" class="form-select">
+                                    <option value="">-</option>
+                                    <t t-foreach="districts" t-as="dist">
+                                        <option t-att-value="dist.id" t-att-selected="alumni.district_domicile_id.id == dist.id">
+                                            <t t-esc="dist.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
                         </div>
 
                         <hr/>
@@ -1916,6 +2137,264 @@
                             </div>
                         </div>
                         <button type="submit" class="btn nspp-btn-primary text-white mt-4">Save</button>
+                    </form>
+                </div>
+                </div>
+
+                <!-- Work Experience -->
+                <div class="tab-pane fade" id="tab-work">
+                <div class="nspp-card">
+                    <div class="nspp-section-title"><i class="fa fa-briefcase"/>Employment Status</div>
+                    <t t-if="alumni.student_id">
+                        <t t-if="alumni_job_seeking">
+                            <p class="text-muted">
+                                You're marked as <strong>job seeking</strong>, so employers browsing candidates can see your profile.
+                                <a href="/my/profile">Build or update your CV</a> to improve your chances.
+                            </p>
+                        </t>
+                        <t t-else="">
+                            <p class="text-muted">
+                                You're currently marked as
+                                <strong><t t-esc="dict(alumni._fields['employment_status'].selection).get(alumni.employment_status, 'not job seeking')"/></strong>,
+                                so your profile is hidden from employer searches.
+                            </p>
+                        </t>
+                    </t>
+                    <form action="/my/alumni/profile/employment-status" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label small mb-0">Employment Status</label>
+                                <select name="employment_status" class="form-select form-select-sm nspp-employment-select">
+                                    <option value="unemployed" t-att-selected="alumni.employment_status == 'unemployed' or None">Unemployed / Job Seeking</option>
+                                    <option value="internship" t-att-selected="alumni.employment_status == 'internship' or None">Internship</option>
+                                    <option value="job" t-att-selected="alumni.employment_status == 'job' or None">Job</option>
+                                    <option value="self_business" t-att-selected="alumni.employment_status == 'self_business' or None">Self Business</option>
+                                    <option value="higher_education" t-att-selected="alumni.employment_status == 'higher_education' or None">Higher Education</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="nspp-employment-section mt-3" data-employment="internship">
+                            <hr/>
+                            <h6>Internship Details</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Internship Type</label>
+                                    <select name="internship_type" class="form-select form-select-sm">
+                                        <option value="">-</option>
+                                        <option value="paid" t-att-selected="alumni.internship_type == 'paid' or None">Paid</option>
+                                        <option value="unpaid" t-att-selected="alumni.internship_type == 'unpaid' or None">Unpaid</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Company / Organization</label>
+                                    <input type="text" name="internship_company" class="form-control form-control-sm" t-att-value="alumni.internship_company"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Designation / Role</label>
+                                    <input type="text" name="internship_designation" class="form-control form-control-sm" t-att-value="alumni.internship_designation"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Hours (per week)</label>
+                                    <input type="number" step="0.5" name="internship_hours" class="form-control form-control-sm" t-att-value="alumni.internship_hours"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Progress</label>
+                                    <select name="internship_progress" class="form-select form-select-sm">
+                                        <option value="in_progress" t-att-selected="alumni.internship_progress == 'in_progress' or None">In Progress</option>
+                                        <option value="completed" t-att-selected="alumni.internship_progress == 'completed' or None">Completed</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">Start Date</label>
+                                    <input type="date" name="internship_start_date" class="form-control form-control-sm" t-att-value="alumni.internship_start_date"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">End Date</label>
+                                    <input type="date" name="internship_end_date" class="form-control form-control-sm" t-att-value="alumni.internship_end_date"/>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small mb-0">Tasks / Responsibilities</label>
+                                    <textarea name="internship_tasks" class="form-control form-control-sm" rows="2"><t t-esc="alumni.internship_tasks"/></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-employment-section mt-3" data-employment="job">
+                            <hr/>
+                            <h6>Job Details</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Job Type</label>
+                                    <select name="job_type" class="form-select form-select-sm">
+                                        <option value="">-</option>
+                                        <option value="government" t-att-selected="alumni.job_type == 'government' or None">Government</option>
+                                        <option value="armed_forces" t-att-selected="alumni.job_type == 'armed_forces' or None">Armed Forces</option>
+                                        <option value="private_sector" t-att-selected="alumni.job_type == 'private_sector' or None">Private Sector</option>
+                                        <option value="contract" t-att-selected="alumni.job_type == 'contract' or None">Contract</option>
+                                        <option value="freelancing" t-att-selected="alumni.job_type == 'freelancing' or None">Freelancing</option>
+                                        <option value="family_business" t-att-selected="alumni.job_type == 'family_business' or None">Family Business</option>
+                                        <option value="other" t-att-selected="alumni.job_type == 'other' or None">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Employer / Company Name</label>
+                                    <input type="text" name="job_company" class="form-control form-control-sm" t-att-value="alumni.job_company"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Job Designation / Role</label>
+                                    <input type="text" name="job_designation" class="form-control form-control-sm" t-att-value="alumni.job_designation"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">Start Date</label>
+                                    <input type="date" name="job_start_date" class="form-control form-control-sm" t-att-value="alumni.job_start_date"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small mb-0">End Date</label>
+                                    <input type="date" name="job_end_date" id="alumni-job-end-date" class="form-control form-control-sm" t-att-value="alumni.job_end_date"/>
+                                </div>
+                                <div class="col-12">
+                                    <input type="hidden" name="job_is_current_submitted" value="1"/>
+                                    <div class="form-check">
+                                        <input type="checkbox" name="job_is_current" value="1" class="form-check-input nspp-current-toggle"
+                                               data-target="#alumni-job-end-date" id="alumni-job-is-current" t-att-checked="alumni.job_is_current or None"/>
+                                        <label class="form-check-label" for="alumni-job-is-current">Currently working here (leave End Date blank)</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-employment-section mt-3" data-employment="internship,job">
+                            <hr/>
+                            <h6>HR Contact</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-0">HR Name</label>
+                                    <input type="text" name="hr_name" class="form-control form-control-sm" t-att-value="alumni.hr_name"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-0">HR Email</label>
+                                    <input type="text" name="hr_email" class="form-control form-control-sm" t-att-value="alumni.hr_email"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-0">HR Contact Number</label>
+                                    <input type="text" name="hr_phone" class="form-control form-control-sm" t-att-value="alumni.hr_phone"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-employment-section mt-3" data-employment="self_business">
+                            <hr/>
+                            <h6>Business Details</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Business Name</label>
+                                    <input type="text" name="business_name" class="form-control form-control-sm" t-att-value="alumni.business_name"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Business Email</label>
+                                    <input type="text" name="business_email" class="form-control form-control-sm" t-att-value="alumni.business_email"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Business Type / Industry</label>
+                                    <input type="text" name="business_type" class="form-control form-control-sm" t-att-value="alumni.business_type"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Business Address</label>
+                                    <input type="text" name="business_address" class="form-control form-control-sm" t-att-value="alumni.business_address"/>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small mb-0">Business Description</label>
+                                    <textarea name="business_description" class="form-control form-control-sm" rows="2"><t t-esc="alumni.business_description"/></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nspp-employment-section mt-3" data-employment="higher_education">
+                            <hr/>
+                            <h6>Higher Education Details</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Local / International</label>
+                                    <select name="higher_education_is_local" class="form-select form-select-sm nspp-heduc-select">
+                                        <option value="local" t-att-selected="alumni.higher_education_is_local != 'international' or None">Local (Pakistan)</option>
+                                        <option value="international" t-att-selected="alumni.higher_education_is_local == 'international' or None">International</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">University Email</label>
+                                    <input type="text" name="higher_education_email" class="form-control form-control-sm" t-att-value="alumni.higher_education_email"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">University</label>
+                                    <select name="higher_education_institute_id" class="form-select form-select-sm nspp-heduc-institute-select">
+                                        <option value="">-</option>
+                                        <t t-foreach="institutes" t-as="inst">
+                                            <option t-att-value="inst.id" t-att-data-region="inst.region"
+                                                    t-att-selected="alumni.higher_education_institute_id.id == inst.id">
+                                                <t t-esc="inst.name"/>
+                                            </option>
+                                        </t>
+                                    </select>
+                                    <div class="form-text">Not listed? Type it below instead.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">University (If Not Listed)</label>
+                                    <input type="text" name="higher_education_institute" class="form-control form-control-sm" t-att-value="alumni.higher_education_institute"/>
+                                </div>
+                                <div class="col-md-6 nspp-heduc-section" data-heduc="international">
+                                    <label class="form-label small mb-0">Country</label>
+                                    <input type="text" name="higher_education_country" class="form-control form-control-sm" t-att-value="alumni.higher_education_country"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Degree</label>
+                                    <select name="higher_education_degree" class="form-select form-select-sm">
+                                        <option value="">-</option>
+                                        <option value="masters" t-att-selected="alumni.higher_education_degree == 'masters' or None">Masters</option>
+                                        <option value="ms" t-att-selected="alumni.higher_education_degree == 'ms' or None">MS</option>
+                                        <option value="mphil" t-att-selected="alumni.higher_education_degree == 'mphil' or None">MPhil</option>
+                                        <option value="phd" t-att-selected="alumni.higher_education_degree == 'phd' or None">PhD</option>
+                                        <option value="other" t-att-selected="alumni.higher_education_degree == 'other' or None">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Program / Subject</label>
+                                    <input type="text" name="higher_education_program" class="form-control form-control-sm" t-att-value="alumni.higher_education_program"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-0">Start Year</label>
+                                    <input type="text" name="higher_education_start_year" class="form-control form-control-sm" t-att-value="alumni.higher_education_start_year"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-0">Expected Completion Year</label>
+                                    <input type="text" name="higher_education_completion_year" class="form-control form-control-sm" t-att-value="alumni.higher_education_completion_year"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small mb-0">Status</label>
+                                    <select name="higher_education_status" class="form-select form-select-sm">
+                                        <option value="continuing" t-att-selected="alumni.higher_education_status == 'continuing' or None">Continuing</option>
+                                        <option value="completed" t-att-selected="alumni.higher_education_status == 'completed' or None">Completed</option>
+                                        <option value="discontinued" t-att-selected="alumni.higher_education_status == 'discontinued' or None">Discontinued</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Funding</label>
+                                    <select name="higher_education_funding" class="form-select form-select-sm">
+                                        <option value="self" t-att-selected="alumni.higher_education_funding == 'self' or None">Self</option>
+                                        <option value="scholarship" t-att-selected="alumni.higher_education_funding == 'scholarship' or None">Scholarship</option>
+                                        <option value="sponsored" t-att-selected="alumni.higher_education_funding == 'sponsored' or None">Sponsored</option>
+                                        <option value="other" t-att-selected="alumni.higher_education_funding == 'other' or None">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small mb-0">Scholarship / Funding Organization</label>
+                                    <input type="text" name="higher_education_funding_org" class="form-control form-control-sm" t-att-value="alumni.higher_education_funding_org"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-sm nspp-btn-primary text-white mt-3">Update</button>
                     </form>
                 </div>
                 </div>

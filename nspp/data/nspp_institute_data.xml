@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Seed data for Configuration > Universities / Institutes, used by the Higher
+         Education "University" dropdown (filtered by Region: Local shows only Pakistani
+         entries, International shows the rest). NORIC can add/edit/deactivate freely
+         from that list — noupdate="1" so a module upgrade won't overwrite their changes. -->
+
+    <record id="institute_nust" model="nspp.institute">
+        <field name="name">National University of Sciences and Technology (NUST)</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_lums" model="nspp.institute">
+        <field name="name">Lahore University of Management Sciences (LUMS)</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_fast" model="nspp.institute">
+        <field name="name">FAST National University of Computer and Emerging Sciences (FAST-NUCES)</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_uet_lahore" model="nspp.institute">
+        <field name="name">University of Engineering and Technology (UET), Lahore</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_pu" model="nspp.institute">
+        <field name="name">University of the Punjab</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_qau" model="nspp.institute">
+        <field name="name">Quaid-i-Azam University</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_comsats" model="nspp.institute">
+        <field name="name">COMSATS University Islamabad</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_iba" model="nspp.institute">
+        <field name="name">Institute of Business Administration (IBA), Karachi</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_giki" model="nspp.institute">
+        <field name="name">Ghulam Ishaq Khan Institute (GIKI)</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+    <record id="institute_nutech" model="nspp.institute">
+        <field name="name">National University of Technology (NUTECH)</field>
+        <field name="region">local</field>
+        <field name="country">Pakistan</field>
+    </record>
+
+    <record id="institute_mit" model="nspp.institute">
+        <field name="name">Massachusetts Institute of Technology (MIT)</field>
+        <field name="region">international</field>
+        <field name="country">United States</field>
+    </record>
+    <record id="institute_stanford" model="nspp.institute">
+        <field name="name">Stanford University</field>
+        <field name="region">international</field>
+        <field name="country">United States</field>
+    </record>
+    <record id="institute_oxford" model="nspp.institute">
+        <field name="name">University of Oxford</field>
+        <field name="region">international</field>
+        <field name="country">United Kingdom</field>
+    </record>
+    <record id="institute_cambridge" model="nspp.institute">
+        <field name="name">University of Cambridge</field>
+        <field name="region">international</field>
+        <field name="country">United Kingdom</field>
+    </record>
+    <record id="institute_imperial" model="nspp.institute">
+        <field name="name">Imperial College London</field>
+        <field name="region">international</field>
+        <field name="country">United Kingdom</field>
+    </record>
+    <record id="institute_toronto" model="nspp.institute">
+        <field name="name">University of Toronto</field>
+        <field name="region">international</field>
+        <field name="country">Canada</field>
+    </record>
+    <record id="institute_nus" model="nspp.institute">
+        <field name="name">National University of Singapore (NUS)</field>
+        <field name="region">international</field>
+        <field name="country">Singapore</field>
+    </record>
+    <record id="institute_melbourne" model="nspp.institute">
+        <field name="name">University of Melbourne</field>
+        <field name="region">international</field>
+        <field name="country">Australia</field>
+    </record>
+    <record id="institute_tsinghua" model="nspp.institute">
+        <field name="name">Tsinghua University</field>
+        <field name="region">international</field>
+        <field name="country">China</field>
+    </record>
+    <record id="institute_tum" model="nspp.institute">
+        <field name="name">Technical University of Munich</field>
+        <field name="region">international</field>
+        <field name="country">Germany</field>
+    </record>
+</odoo>

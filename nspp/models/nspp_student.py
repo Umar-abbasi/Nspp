@@ -1,7 +1,7 @@
 import uuid
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 RATING_SELECTION = [
     ('excellent', 'Excellent'),
@@ -14,7 +14,7 @@ RATING_SELECTION = [
 class NsppStudent(models.Model):
     _name = 'nspp.student'
     _description = 'NSPP Student'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'nspp.employment.mixin']
     _rec_name = 'name'
 
     user_id = fields.Many2one('res.users', string='User Account', ondelete='restrict')
@@ -26,7 +26,7 @@ class NsppStudent(models.Model):
     address = fields.Char()
     dob = fields.Date(string='Date of Birth')
     image = fields.Image(max_width=1024, max_height=1024)
-    nims_code = fields.Char(string='NIMS Code')
+    nims_code = fields.Char(string='Nutech ID')
     linkedin_url = fields.Char(string='LinkedIn')
     github_url = fields.Char(string='GitHub')
     hobbies = fields.Text(string='Hobbies')
@@ -34,16 +34,31 @@ class NsppStudent(models.Model):
         ('classic', 'Classic'),
         ('modern', 'Modern'),
         ('minimal', 'Minimal'),
+        ('ats', 'ATS-Optimized'),
     ], default='classic', string='CV Template')
 
     discipline_id = fields.Many2one('nspp.discipline', string='Discipline')
-    semester = fields.Char()
+    semester = fields.Integer()
     cgpa = fields.Float(string='CGPA')
-    employment_status = fields.Selection([
-        ('unemployed', 'Unemployed'),
-        ('employed', 'Employed'),
-        ('self_employed', 'Self Employed'),
-    ], default='unemployed')
+
+    # Student Master Record — per NUTECH Placement & Alumni Portal requirements §5
+    gender = fields.Selection([
+        ('male', 'Male'),
+        ('female', 'Female'),
+        ('other', 'Other'),
+    ], string='Gender')
+    batch_id = fields.Many2one('nspp.program.batch', string='Program Batch')
+    program_id = fields.Many2one('nspp.academic.program', related='batch_id.program_id', store=True, readonly=True)
+    department_id = fields.Many2one('nspp.department', related='batch_id.program_id.department_id', store=True, readonly=True)
+    admission_year = fields.Char(string='Admission Year')
+    expected_graduation_year = fields.Char(related='batch_id.expected_graduation_year', store=True, readonly=True)
+    city_of_residence = fields.Char(string='City of Current Residence')
+
+    # Only required while still enrolled (state='student') and only for the Internship
+    # status — see the constraint below. Alumni never need this (they're already graduated).
+    internship_certificate = fields.Binary(string='Internship Certificate')
+    internship_certificate_filename = fields.Char()
+    internship_record_ids = fields.One2many('nspp.internship', 'student_id', string='Internship Records')
 
     state = fields.Selection([
         ('student', 'Student'),
@@ -86,6 +101,27 @@ class NsppStudent(models.Model):
     solution_mindset = fields.Selection(RATING_SELECTION, string='Solution Mindset')
     professionalism = fields.Selection(RATING_SELECTION, string='Professionalism')
 
+    @api.constrains('employment_status', 'internship_certificate', 'state', 'internship_progress')
+    def _check_internship_certificate(self):
+        for student in self:
+            if student.state == 'student' and student.employment_status == 'internship' \
+                    and student.internship_progress == 'completed' and not student.internship_certificate:
+                raise ValidationError(_(
+                    'Please upload your internship certificate before marking your internship as Completed.'))
+
+    def action_open_new_internship(self):
+        """NORIC records placement activity on a new nspp.internship for this student
+        (§19 workflow: 'NORIC/authorized coordinator records placement activity')."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Register Internship',
+            'res_model': 'nspp.internship',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {'default_student_id': self.id},
+        }
+
     def action_validate(self):
         """Faculty validates the student's profile (was update_db.php std_id_validate)."""
         self.write({'is_validated': True})
@@ -106,18 +142,71 @@ class NsppStudent(models.Model):
         for student in self:
             if student.state == 'alumni':
                 continue
+            if student.internship_progress != 'completed':
+                raise UserError(_(
+                    '%s cannot be marked as graduate yet: their internship must be Completed '
+                    '(with certificate uploaded) first.') % student.name)
             student.sudo().write({'state': 'alumni'})
             alumni = self.env['nspp.alumni'].sudo().create({
                 'student_id': student.id,
                 'name': student.name,
+                'father_name': student.father_name,
                 'email': student.email,
                 'phone': student.phone,
+                'address': student.address,
+                'dob': student.dob,
                 'image': student.image,
+                'hobbies': student.hobbies,
+                'gender': student.gender,
                 'nims_code': student.nims_code,
                 'cnic': student.cnic,
                 'discipline_id': student.discipline_id.id,
+                'batch_id': student.batch_id.id,
+                'program_id': student.program_id.id,
+                'department_id': student.department_id.id,
+                'admission_year': student.admission_year,
+                'city_of_residence': student.city_of_residence,
                 'linkedin_url': student.linkedin_url,
+                'github_url': student.github_url,
                 'employer_id': student.employer_id.id,
+                # Carry over the shared employment/domicile fields so the alumni record
+                # starts consistent with whatever was true at the moment of graduation.
+                'district_domicile_id': student.district_domicile_id.id,
+                'employment_status': student.employment_status,
+                'internship_type': student.internship_type,
+                'internship_company': student.internship_company,
+                'internship_designation': student.internship_designation,
+                'internship_hours': student.internship_hours,
+                'internship_tasks': student.internship_tasks,
+                'internship_progress': student.internship_progress,
+                'internship_start_date': student.internship_start_date,
+                'internship_end_date': student.internship_end_date,
+                'job_type': student.job_type,
+                'job_company': student.job_company,
+                'job_designation': student.job_designation,
+                'job_start_date': student.job_start_date,
+                'job_end_date': student.job_end_date,
+                'job_is_current': student.job_is_current,
+                'hr_name': student.hr_name,
+                'hr_email': student.hr_email,
+                'hr_phone': student.hr_phone,
+                'business_name': student.business_name,
+                'business_email': student.business_email,
+                'business_type': student.business_type,
+                'business_address': student.business_address,
+                'business_description': student.business_description,
+                'higher_education_is_local': student.higher_education_is_local,
+                'higher_education_institute_id': student.higher_education_institute_id.id,
+                'higher_education_institute': student.higher_education_institute,
+                'higher_education_email': student.higher_education_email,
+                'higher_education_program': student.higher_education_program,
+                'higher_education_degree': student.higher_education_degree,
+                'higher_education_country': student.higher_education_country,
+                'higher_education_start_year': student.higher_education_start_year,
+                'higher_education_completion_year': student.higher_education_completion_year,
+                'higher_education_status': student.higher_education_status,
+                'higher_education_funding': student.higher_education_funding,
+                'higher_education_funding_org': student.higher_education_funding_org,
             })
             if student.user_id:
                 group_student = self.env.ref('nspp.group_nspp_student')
@@ -186,14 +275,74 @@ class NsppStudent(models.Model):
 class NsppStudentWorkExperience(models.Model):
     _name = 'nspp.student.work.experience'
     _description = 'NSPP Student Work Experience'
+    _order = 'job_start desc, id desc'
 
     student_id = fields.Many2one('nspp.student', required=True, ondelete='cascade')
-    company_name = fields.Char(required=True)
-    designation = fields.Char()
+
+    # Set automatically by nspp.employment.mixin._snapshot_work_experience() whenever the
+    # student's Employment Detail is saved with a non-Unemployed status — one history row
+    # per save, so the notebook shows what they were doing at each point in time. A blank
+    # entry_type means a manually-added legacy row predating this feature.
+    entry_type = fields.Selection([
+        ('internship', 'Internship'),
+        ('job', 'Job'),
+        ('self_business', 'Self Business'),
+        ('higher_education', 'Higher Education'),
+    ], string='Type')
+
+    company_name = fields.Char(string='Company / Institute / Business Name', required=True)
+    designation = fields.Char(string='Designation / Role / Program')
     description = fields.Html(sanitize=True)
     job_start = fields.Date(string='Start Date')
     job_end = fields.Date(string='End Date')
-    is_current = fields.Boolean(string='Currently Working Here')
+    is_current = fields.Boolean(string='Currently Active')
+
+    # Internship-specific
+    internship_type = fields.Selection([('paid', 'Paid'), ('unpaid', 'Unpaid')], string='Internship Type')
+    internship_hours = fields.Float(string='Internship Hours (per week)')
+    internship_tasks = fields.Text(string='Internship Tasks / Responsibilities')
+    internship_progress = fields.Selection([
+        ('in_progress', 'In Progress'), ('completed', 'Completed'),
+    ], string='Internship Progress')
+
+    # Job-specific
+    job_type = fields.Selection([
+        ('government', 'Government'), ('armed_forces', 'Armed Forces'), ('private_sector', 'Private Sector'),
+        ('contract', 'Contract'), ('freelancing', 'Freelancing'), ('family_business', 'Family Business'),
+        ('other', 'Other'),
+    ], string='Job Type')
+
+    # HR contact — Internship / Job
+    hr_name = fields.Char(string='HR Name')
+    hr_email = fields.Char(string='HR Email')
+    hr_phone = fields.Char(string='HR Contact Number')
+
+    # Self Business-specific
+    business_email = fields.Char(string='Business Email')
+    business_type = fields.Char(string='Business Type / Industry')
+    business_address = fields.Char(string='Business Address')
+    business_description = fields.Text(string='Business Description')
+
+    # Higher Education-specific
+    higher_education_is_local = fields.Selection([
+        ('local', 'Local (Pakistan)'), ('international', 'International'),
+    ], string='Local / International')
+    higher_education_institute_id = fields.Many2one('nspp.institute', string='University (Local)')
+    higher_education_institute = fields.Char(string='University Name (International)')
+    higher_education_email = fields.Char(string='University Email')
+    higher_education_degree = fields.Selection([
+        ('masters', 'Masters'), ('ms', 'MS'), ('mphil', 'MPhil'), ('phd', 'PhD'), ('other', 'Other'),
+    ], string='Degree')
+    higher_education_country = fields.Char(string='Country')
+    higher_education_start_year = fields.Char(string='Start Year')
+    higher_education_completion_year = fields.Char(string='Expected Completion Year')
+    higher_education_status = fields.Selection([
+        ('continuing', 'Continuing'), ('completed', 'Completed'), ('discontinued', 'Discontinued'),
+    ], string='Status')
+    higher_education_funding = fields.Selection([
+        ('self', 'Self'), ('scholarship', 'Scholarship'), ('sponsored', 'Sponsored'), ('other', 'Other'),
+    ], string='Funding')
+    higher_education_funding_org = fields.Char(string='Scholarship / Funding Organization')
 
 
 class NsppStudentLanguage(models.Model):

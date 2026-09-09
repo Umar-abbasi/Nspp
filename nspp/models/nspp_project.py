@@ -48,8 +48,6 @@ class NsppProject(models.Model):
     published = fields.Boolean(default=False, help='Shown in the public project showcase, mirrors the old project.php gallery')
     view_count = fields.Integer(default=0, readonly=True)
 
-    inquiry_ids = fields.One2many('nspp.project.inquiry', 'project_id', string='Employer Inquiries')
-
     def _default_website_meta(self):
         res = super()._default_website_meta()
         description = html2plaintext(self.description or '')[:160]

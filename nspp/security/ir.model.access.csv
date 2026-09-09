@@ -6,6 +6,12 @@ access_nspp_discipline_student,nspp.discipline.student,model_nspp_discipline,gro
 access_nspp_discipline_alumni,nspp.discipline.alumni,model_nspp_discipline,group_nspp_alumni,1,0,0,0
 access_nspp_category_all,nspp.category.all,model_nspp_category,base.group_user,1,0,0,0
 access_nspp_category_noric,nspp.category.noric,model_nspp_category,group_nspp_noric,1,1,1,1
+access_nspp_department_all,nspp.department.all,model_nspp_department,base.group_user,1,0,0,0
+access_nspp_department_noric,nspp.department.noric,model_nspp_department,group_nspp_noric,1,1,1,1
+access_nspp_academic_program_all,nspp.academic.program.all,model_nspp_academic_program,base.group_user,1,0,0,0
+access_nspp_academic_program_noric,nspp.academic.program.noric,model_nspp_academic_program,group_nspp_noric,1,1,1,1
+access_nspp_program_batch_all,nspp.program.batch.all,model_nspp_program_batch,base.group_user,1,0,0,0
+access_nspp_program_batch_noric,nspp.program.batch.noric,model_nspp_program_batch,group_nspp_noric,1,1,1,1
 access_nspp_subcategory_all,nspp.subcategory.all,model_nspp_subcategory,base.group_user,1,0,0,0
 access_nspp_subcategory_noric,nspp.subcategory.noric,model_nspp_subcategory,group_nspp_noric,1,1,1,1
 access_nspp_institute_all,nspp.institute.all,model_nspp_institute,base.group_user,1,0,0,0
@@ -16,6 +22,10 @@ access_nspp_degree_type_all,nspp.degree.type.all,model_nspp_degree_type,base.gro
 access_nspp_degree_type_student,nspp.degree.type.student,model_nspp_degree_type,group_nspp_student,1,0,0,0
 access_nspp_degree_type_alumni,nspp.degree.type.alumni,model_nspp_degree_type,group_nspp_alumni,1,0,0,0
 access_nspp_degree_type_noric,nspp.degree.type.noric,model_nspp_degree_type,group_nspp_noric,1,1,1,1
+access_nspp_district_all,nspp.district.all,model_nspp_district,base.group_user,1,0,0,0
+access_nspp_district_student,nspp.district.student,model_nspp_district,group_nspp_student,1,0,0,0
+access_nspp_district_alumni,nspp.district.alumni,model_nspp_district,group_nspp_alumni,1,0,0,0
+access_nspp_district_noric,nspp.district.noric,model_nspp_district,group_nspp_noric,1,1,1,1
 
 access_nspp_student_student,nspp.student.student,model_nspp_student,group_nspp_student,1,1,0,0
 access_nspp_student_alumni,nspp.student.alumni,model_nspp_student,group_nspp_alumni,1,1,0,0
@@ -39,6 +49,13 @@ access_nspp_faculty_faculty,nspp.faculty.faculty,model_nspp_faculty,group_nspp_f
 access_nspp_faculty_noric,nspp.faculty.noric,model_nspp_faculty,group_nspp_noric,1,1,1,1
 access_nspp_faculty_student,nspp.faculty.student,model_nspp_faculty,group_nspp_student,1,0,0,0
 access_nspp_faculty_alumni,nspp.faculty.alumni,model_nspp_faculty,group_nspp_alumni,1,0,0,0
+access_nspp_internship_org_all,nspp.internship.organization.all,model_nspp_internship_organization,base.group_user,1,0,0,0
+access_nspp_internship_org_noric,nspp.internship.organization.noric,model_nspp_internship_organization,group_nspp_noric,1,1,1,1
+access_nspp_internship_org_student,nspp.internship.organization.student,model_nspp_internship_organization,group_nspp_student,1,0,0,0
+access_nspp_internship_org_alumni,nspp.internship.organization.alumni,model_nspp_internship_organization,group_nspp_alumni,1,0,0,0
+access_nspp_internship_all,nspp.internship.all,model_nspp_internship,base.group_user,1,0,0,0
+access_nspp_internship_noric,nspp.internship.noric,model_nspp_internship,group_nspp_noric,1,1,1,1
+access_nspp_internship_student,nspp.internship.student,model_nspp_internship,group_nspp_student,1,0,0,0
 
 access_nspp_employer_all,nspp.employer.all,model_nspp_employer,base.group_user,1,0,0,0
 access_nspp_employer_employer,nspp.employer.employer,model_nspp_employer,group_nspp_employer,1,1,0,0
@@ -125,9 +142,6 @@ access_nspp_faculty_office_slot_noric,nspp.faculty.office.slot.noric,model_nspp_
 access_nspp_faculty_handover_request_faculty,nspp.faculty.handover.request.faculty,model_nspp_faculty_handover_request,group_nspp_faculty,1,0,1,0
 access_nspp_faculty_handover_request_noric,nspp.faculty.handover.request.noric,model_nspp_faculty_handover_request,group_nspp_noric,1,1,1,1
 
-access_nspp_project_inquiry_employer,nspp.project.inquiry.employer,model_nspp_project_inquiry,group_nspp_employer,1,1,0,0
-access_nspp_project_inquiry_noric,nspp.project.inquiry.noric,model_nspp_project_inquiry,group_nspp_noric,1,1,1,1
-
 access_nspp_employer_select_wizard,nspp.employer.select.wizard,model_nspp_employer_select_wizard,group_nspp_employer,1,1,1,1
 access_nspp_dou_comment_wizard,nspp.dou.comment.wizard,model_nspp_dou_comment_wizard,group_nspp_dou,1,1,1,1
 access_nspp_create_login_wizard,nspp.create.login.wizard,model_nspp_create_login_wizard,group_nspp_noric,1,1,1,1
@@ -139,5 +153,4 @@ access_nspp_dashboard_dsl,nspp.dashboard.dsl,model_nspp_dashboard,group_nspp_dsl
 
 access_nspp_bulk_student_upload_wizard,nspp.bulk.student.upload.wizard,model_nspp_bulk_student_upload_wizard,group_nspp_noric,1,1,1,1
 access_nspp_bulk_faculty_assign_wizard,nspp.bulk.faculty.assign.wizard,model_nspp_bulk_faculty_assign_wizard,group_nspp_noric,1,1,1,1
-access_nspp_broadcast_wizard,nspp.broadcast.wizard,model_nspp_broadcast_wizard,group_nspp_noric,1,1,1,1
 access_nspp_audit_log_noric,nspp.audit.log.noric,model_nspp_audit_log,group_nspp_noric,1,0,0,0

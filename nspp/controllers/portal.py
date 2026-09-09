@@ -6,7 +6,7 @@ import urllib.parse
 import werkzeug.exceptions
 
 from odoo import _, fields, http
-from odoo.exceptions import MissingError
+from odoo.exceptions import MissingError, ValidationError
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 
@@ -58,9 +58,12 @@ class NsppCustomerPortal(CustomerPortal):
 
     def _alumni_job_seeking(self):
         """An alumnus who is still unemployed keeps using the student CV-builder / job-application
-        flow against their original nspp.student record instead of a duplicated alumni version."""
+        flow against their original nspp.student record instead of a duplicated alumni version.
+        Requires a linked student record (that's what the CV builder actually reads from) —
+        standalone alumni with no student_id always fall through to the plain alumni profile,
+        regardless of their own employment_status."""
         alumni = request.env['nspp.alumni'].search([('user_id', '=', request.env.uid)], limit=1)
-        return bool(alumni.student_id and alumni.student_id.employment_status == 'unemployed')
+        return bool(alumni.student_id) and alumni.employment_status == 'unemployed'
 
     def _update_password(self, old, new1, new2):
         result = super()._update_password(old, new1, new2)
@@ -128,7 +131,7 @@ class NsppCustomerPortal(CustomerPortal):
     # Profile
     # ------------------------------------------------------------------
     @http.route('/my/profile', type='http', auth='user', website=True)
-    def nspp_profile(self, **kw):
+    def nspp_profile(self, employment_error=False, **kw):
         role = self._get_portal_role()
         if role == 'faculty':
             return request.redirect('/my/faculty/profile')
@@ -142,6 +145,7 @@ class NsppCustomerPortal(CustomerPortal):
             'disciplines': request.env['nspp.discipline'].sudo().search([]),
             'institutes': request.env['nspp.institute'].sudo().search([]),
             'degree_types': request.env['nspp.degree.type'].sudo().search([]),
+            'districts': request.env['nspp.district'].sudo().search([]),
             'languages': dict(request.env['nspp.student.language']._fields['language'].selection),
             'proficiencies': dict(request.env['nspp.student.language']._fields['proficiency'].selection),
             'ratings': dict(request.env['nspp.student']._fields['communication_skills'].selection),
@@ -151,6 +155,7 @@ class NsppCustomerPortal(CustomerPortal):
             'advisor': student.advisor_id,
             'activity_logs': student.message_ids.sorted('date', reverse=True)[:15],
             'today': fields.Date.today(),
+            'employment_error': bool(employment_error),
         })
         return request.render('nspp.portal_my_profile', values)
 
@@ -162,21 +167,66 @@ class NsppCustomerPortal(CustomerPortal):
         # e.g. saving Hobbies would blank out Name/CNIC/etc. from the other tabs.
         simple_fields = [
             'name', 'father_name', 'cnic', 'phone', 'address', 'linkedin_url',
-            'github_url', 'hobbies', 'semester', 'employment_status',
+            'github_url', 'hobbies', 'employment_status',
             'communication_skills', 'time_management', 'solution_mindset', 'professionalism',
+            'internship_type', 'internship_company', 'internship_designation', 'internship_tasks',
+            'internship_progress', 'hr_name', 'hr_email', 'hr_phone',
+            'job_type', 'job_company', 'job_designation',
+            'business_name', 'business_email', 'business_type', 'business_address', 'business_description',
+            'higher_education_is_local', 'higher_education_institute', 'higher_education_email',
+            'higher_education_program', 'higher_education_degree', 'higher_education_country',
+            'higher_education_start_year', 'higher_education_completion_year',
+            'higher_education_status', 'higher_education_funding', 'higher_education_funding_org',
         ]
         vals = {f: post.get(f) for f in simple_fields if f in post}
         if 'dob' in post:
             vals['dob'] = post.get('dob') or False
+        if 'internship_start_date' in post:
+            vals['internship_start_date'] = post.get('internship_start_date') or False
+        if 'internship_end_date' in post:
+            vals['internship_end_date'] = post.get('internship_end_date') or False
+        if 'job_start_date' in post:
+            vals['job_start_date'] = post.get('job_start_date') or False
+        if 'job_is_current_submitted' in post:
+            is_current = bool(post.get('job_is_current'))
+            vals['job_is_current'] = is_current
+            vals['job_end_date'] = False if is_current else (post.get('job_end_date') or False)
+        elif 'job_end_date' in post:
+            vals['job_end_date'] = post.get('job_end_date') or False
+        if 'higher_education_institute_id' in post:
+            vals['higher_education_institute_id'] = int(post['higher_education_institute_id']) if post.get('higher_education_institute_id') else False
+        if 'semester' in post:
+            vals['semester'] = int(post['semester']) if post.get('semester', '').isdigit() else False
         if 'discipline_id' in post:
             vals['discipline_id'] = int(post['discipline_id']) if post.get('discipline_id') else False
+        if 'district_domicile_id' in post:
+            vals['district_domicile_id'] = int(post['district_domicile_id']) if post.get('district_domicile_id') else False
         if 'cgpa' in post:
             vals['cgpa'] = float(post['cgpa']) if post.get('cgpa') else 0.0
+        if 'internship_hours' in post:
+            vals['internship_hours'] = float(post['internship_hours']) if post.get('internship_hours') else 0.0
         image_file = request.httprequest.files.get('image')
         if image_file and image_file.filename:
             vals['image'] = base64.b64encode(image_file.read())
+        cert_file = request.httprequest.files.get('internship_certificate')
+        if cert_file and cert_file.filename:
+            vals['internship_certificate'] = base64.b64encode(cert_file.read())
+            vals['internship_certificate_filename'] = cert_file.filename
         if vals:
-            student.write(vals)
+            try:
+                student.write(vals)
+            except ValidationError:
+                # Internship status saved without a certificate — nspp.student's own
+                # constraint blocks it; bounce back with a banner instead of a raw error page.
+                return request.redirect('/my/profile?employment_error=1#tab-work')
+        return request.redirect('/my/profile')
+
+    @http.route('/my/profile/internship/<int:internship_id>/feedback', type='http', auth='user', website=True, methods=['POST'])
+    def nspp_profile_internship_feedback(self, internship_id, **post):
+        student = self._get_current_student()
+        internship = request.env['nspp.internship'].browse(internship_id)
+        if internship.student_id == student:
+            internship.action_submit_student_feedback(post.get('feedback', ''))
         return request.redirect('/my/profile')
 
     # ------------------------------------------------------------------
@@ -551,9 +601,11 @@ class NsppCustomerPortal(CustomerPortal):
             'total_advisees': len(students),
             'validated_count': len(students.filtered('is_validated')),
             'pending_count': len(students.filtered(lambda s: not s.is_validated)),
-            'employed_count': len(students.filtered(lambda s: s.employment_status == 'employed')),
+            'job_count': len(students.filtered(lambda s: s.employment_status == 'job')),
+            'internship_count': len(students.filtered(lambda s: s.employment_status == 'internship')),
             'unemployed_count': len(students.filtered(lambda s: s.employment_status == 'unemployed')),
-            'self_employed_count': len(students.filtered(lambda s: s.employment_status == 'self_employed')),
+            'self_business_count': len(students.filtered(lambda s: s.employment_status == 'self_business')),
+            'higher_education_count': len(students.filtered(lambda s: s.employment_status == 'higher_education')),
             'interview_successful_count': len(students.filtered(lambda s: s.interview_status == 'successful')),
         })
         return request.render('nspp.portal_faculty_dashboard', values)
@@ -691,7 +743,16 @@ class NsppCustomerPortal(CustomerPortal):
     # ------------------------------------------------------------------
     @http.route('/my/alumni', type='http', auth='user', website=True)
     def nspp_alumni(self, search='', discipline_id='', batch='', page=1, **kw):
-        # Read-only public directory: sudo() because filtering/displaying the employer name
+        # Off by default: the NUTECH Placement & Alumni Portal requirements (§11) say a
+        # directory "should not be enabled unless separately approved and designed with
+        # explicit consent." NORIC turns it on via Settings > Technical > System Parameters,
+        # key 'nspp.alumni_directory_enabled' = True.
+        if not request.env['ir.config_parameter'].sudo().get_param('nspp.alumni_directory_enabled'):
+            values = self._prepare_portal_layout_values()
+            values['page_name'] = 'nspp_alumni'
+            return request.render('nspp.portal_alumni_directory_disabled', values)
+
+        # Read-only directory: sudo() because filtering/displaying the employer name
         # requires traversing to nspp.employer, which students otherwise have no access to.
         Alumni = request.env['nspp.alumni'].sudo()
         domain = []
@@ -736,6 +797,8 @@ class NsppCustomerPortal(CustomerPortal):
         values.update({
             'page_name': 'nspp_alumni_profile',
             'alumni': alumni,
+            'districts': request.env['nspp.district'].sudo().search([]),
+            'institutes': request.env['nspp.institute'].sudo().search([]),
         })
         return request.render('nspp.portal_alumni_profile', values)
 
@@ -756,6 +819,8 @@ class NsppCustomerPortal(CustomerPortal):
             'mentor_specialization': post.get('mentor_specialization'),
             'allow_contact': bool(post.get('allow_contact')),
         }
+        if 'district_domicile_id' in post:
+            vals['district_domicile_id'] = int(post['district_domicile_id']) if post.get('district_domicile_id') else False
         image_file = request.httprequest.files.get('image')
         if image_file and image_file.filename:
             vals['image'] = base64.b64encode(image_file.read())
@@ -1004,8 +1069,40 @@ class NsppCustomerPortal(CustomerPortal):
             return guard
         alumni = self._get_current_alumni()
         status = post.get('employment_status')
-        if alumni.student_id and status in ('unemployed', 'employed', 'self_employed'):
-            alumni.student_id.write({'employment_status': status})
+        valid_statuses = dict(alumni._fields['employment_status'].selection)
+        if status not in valid_statuses:
+            return request.redirect('/my/alumni/profile')
+        # Same "only write what was actually submitted" pattern as nspp_profile_update —
+        # this form only carries employment fields, so keep it that way.
+        simple_fields = [
+            'employment_status',
+            'internship_type', 'internship_company', 'internship_designation', 'internship_tasks',
+            'internship_progress', 'hr_name', 'hr_email', 'hr_phone',
+            'job_type', 'job_company', 'job_designation',
+            'business_name', 'business_email', 'business_type', 'business_address', 'business_description',
+            'higher_education_is_local', 'higher_education_institute', 'higher_education_email',
+            'higher_education_program', 'higher_education_degree', 'higher_education_country',
+            'higher_education_start_year', 'higher_education_completion_year',
+            'higher_education_status', 'higher_education_funding', 'higher_education_funding_org',
+        ]
+        vals = {f: post.get(f) for f in simple_fields if f in post}
+        if 'internship_hours' in post:
+            vals['internship_hours'] = float(post['internship_hours']) if post.get('internship_hours') else 0.0
+        if 'internship_start_date' in post:
+            vals['internship_start_date'] = post.get('internship_start_date') or False
+        if 'internship_end_date' in post:
+            vals['internship_end_date'] = post.get('internship_end_date') or False
+        if 'job_start_date' in post:
+            vals['job_start_date'] = post.get('job_start_date') or False
+        if 'job_is_current_submitted' in post:
+            is_current = bool(post.get('job_is_current'))
+            vals['job_is_current'] = is_current
+            vals['job_end_date'] = False if is_current else (post.get('job_end_date') or False)
+        elif 'job_end_date' in post:
+            vals['job_end_date'] = post.get('job_end_date') or False
+        if 'higher_education_institute_id' in post:
+            vals['higher_education_institute_id'] = int(post['higher_education_institute_id']) if post.get('higher_education_institute_id') else False
+        alumni.write(vals)
         return request.redirect('/my/alumni/profile')
 
     # ------------------------------------------------------------------
@@ -1291,10 +1388,10 @@ class NsppPublicProjects(http.Controller):
         return request.render('nspp.public_projects_list', values)
 
     # ------------------------------------------------------------------
-    # Detail: team, media, "more from this team", inquiry form, employer select
+    # Detail: team, media, "more from this team", employer select
     # ------------------------------------------------------------------
     @http.route('/projects/<int:project_id>', type='http', auth='public', website=True)
-    def nspp_public_project_detail(self, project_id, inquired=False, selected=False, **kw):
+    def nspp_public_project_detail(self, project_id, selected=False, **kw):
         project = request.env['nspp.project'].sudo().browse(project_id)
         if not project.exists() or not project.published:
             return request.not_found()
@@ -1313,34 +1410,9 @@ class NsppPublicProjects(http.Controller):
             'other_projects': other_projects,
             'is_employer': is_employer,
             'main_object': project,
-            'inquired': bool(inquired),
             'selected': bool(selected),
         }
         return request.render('nspp.public_project_detail', values)
-
-    @http.route('/projects/<int:project_id>/inquire', type='http', auth='public', website=True, methods=['POST'])
-    def nspp_public_project_inquire(self, project_id, **post):
-        project = request.env['nspp.project'].sudo().browse(project_id)
-        if project.exists() and project.published and post.get('name') and post.get('email') and post.get('message'):
-            employer = False
-            if not request.env.user._is_public():
-                employer = request.env['nspp.employer'].sudo().search([('user_id', '=', request.env.uid)], limit=1)
-            request.env['nspp.project.inquiry'].sudo().create({
-                'project_id': project.id,
-                'name': post['name'],
-                'email': post['email'],
-                'company': post.get('company'),
-                'message': post['message'],
-                'employer_id': employer.id if employer else False,
-            })
-            request.env['nspp.notification'].sudo().notify(
-                sender_user=request.env.user,
-                message='New inquiry on project "%s" from %s (%s).' % (
-                    project.title, post['name'], post.get('company') or post['email']),
-                receiver_group_xmlid='nspp.group_nspp_noric',
-                record=project,
-            )
-        return request.redirect('/projects/%d?inquired=1' % project_id)
 
     @http.route('/projects/<int:project_id>/report.pdf', type='http', auth='public', website=True)
     def nspp_public_project_report(self, project_id, **kw):

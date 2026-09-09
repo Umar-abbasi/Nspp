@@ -4,22 +4,39 @@ from odoo.exceptions import AccessError, UserError
 
 class NsppAlumni(models.Model):
     _name = 'nspp.alumni'
+    _inherit = ['nspp.employment.mixin']
     _description = 'NSPP Alumni'
     _rec_name = 'name'
 
     user_id = fields.Many2one('res.users', string='User Account', ondelete='restrict')
     student_id = fields.Many2one('nspp.student', string='Originating Student', ondelete='set null')
     name = fields.Char(required=True)
+    father_name = fields.Char(string="Father's Name")
     email = fields.Char()
     phone = fields.Char(string='Phone Number')
+    address = fields.Char()
+    dob = fields.Date(string='Date of Birth')
     image = fields.Image(max_width=1024, max_height=1024)
+    hobbies = fields.Text(string='Hobbies')
+
+    gender = fields.Selection([
+        ('male', 'Male'),
+        ('female', 'Female'),
+        ('other', 'Other'),
+    ], string='Gender')
 
     nims_code = fields.Char(string='NIMS Code', help='Carried over from the NIMS code issued while a student; '
                                                        'doubles as the identity reference for alumni without a '
                                                        'linked student record.')
     cnic = fields.Char(string='CNIC')
     discipline_id = fields.Many2one('nspp.discipline', string='Discipline')
+    batch_id = fields.Many2one('nspp.program.batch', string='Program Batch')
+    program_id = fields.Many2one('nspp.academic.program', string='Program')
+    department_id = fields.Many2one('nspp.department', string='Department')
+    admission_year = fields.Char(string='Admission Year')
+    city_of_residence = fields.Char(string='City of Current Residence')
     linkedin_url = fields.Char(string='LinkedIn')
+    github_url = fields.Char(string='GitHub')
 
     employer_id = fields.Many2one('nspp.employer', string='Employer',
                                    help='Registered NSPP employer, set by NORIC/placement records.')
@@ -28,6 +45,12 @@ class NsppAlumni(models.Model):
     year_of_induction = fields.Char()
     designation = fields.Char()
     is_validated = fields.Boolean(string='Validated by NORIC')
+
+    # Alumni Module — per NUTECH Placement & Alumni Portal requirements §8
+    graduation_batch_number = fields.Char(string='Graduation Batch Number')
+    graduation_year = fields.Char(string='Graduation Year')
+    current_city = fields.Char(string='Current City')
+    current_country = fields.Char(string='Current Country')
 
     is_mentor = fields.Boolean(string='Available as Mentor')
     mentor_specialization = fields.Char(string='Mentoring Areas', help='e.g. Web Development, Career Advice, Higher Studies')

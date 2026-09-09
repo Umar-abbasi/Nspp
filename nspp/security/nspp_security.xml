@@ -81,6 +81,13 @@
     </record>
 
     <!-- Student: own projects/CV only (student-editable lines) -->
+    <record id="rule_nspp_internship_student" model="ir.rule">
+        <field name="name">Student: own internship records only</field>
+        <field name="model_id" ref="model_nspp_internship"/>
+        <field name="groups" eval="[(4, ref('group_nspp_student'))]"/>
+        <field name="domain_force">[('student_id.user_id', '=', user.id)]</field>
+    </record>
+
     <record id="rule_nspp_project_student" model="ir.rule">
         <field name="name">Student: own or team projects only</field>
         <field name="model_id" ref="model_nspp_project"/>
@@ -243,16 +250,6 @@
         <field name="model_id" ref="model_nspp_alumni_event_rsvp"/>
         <field name="groups" eval="[(4, ref('group_nspp_alumni'))]"/>
         <field name="domain_force">[('alumni_id.user_id', '=', user.id)]</field>
-    </record>
-
-    <!-- Public project showcase: employers only see inquiries addressed to their own account
-         (anonymous inquiries with no employer_id are handled by NORIC only, via sudo() in the
-         controller and full NORIC access below) -->
-    <record id="rule_nspp_project_inquiry_employer" model="ir.rule">
-        <field name="name">Employer: own inquiries only</field>
-        <field name="model_id" ref="model_nspp_project_inquiry"/>
-        <field name="groups" eval="[(4, ref('group_nspp_employer'))]"/>
-        <field name="domain_force">[('employer_id.user_id', '=', user.id)]</field>
     </record>
 
     <!-- Faculty office hours: faculty manage their own slots; a student may only see/book

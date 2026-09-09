@@ -45,9 +45,11 @@ class NsppDashboard(models.TransientModel):
             employment_data = Student.read_group(active_student_domain, ['employment_status'], ['employment_status'])
             employment_map = {row['employment_status']: row['employment_status_count'] for row in employment_data}
             result['employment_status'] = {
-                'employed': employment_map.get('employed', 0),
                 'unemployed': employment_map.get('unemployed', 0),
-                'self_employed': employment_map.get('self_employed', 0),
+                'internship': employment_map.get('internship', 0),
+                'job': employment_map.get('job', 0),
+                'self_business': employment_map.get('self_business', 0),
+                'higher_education': employment_map.get('higher_education', 0),
             }
             result['max_status'] = max(result['employment_status'].values()) or 1
 
@@ -97,6 +99,29 @@ class NsppDashboard(models.TransientModel):
                 'total_registrations': Registration.search_count([]),
                 'feedback_given': Registration.search_count([('has_feedback', '=', True)]),
                 'placement_rate': placement_rate,
+            }
+
+            # §12 NORIC/ICT dashboard additions — internship placement + higher-education split
+            Internship = self.env['nspp.internship']
+            total_internships = Internship.search_count([])
+            result['kpis'].update({
+                'internships_seeking': Internship.search_count([('placement_status', '=', 'seeking')]),
+                'internships_placed': Internship.search_count([('placement_status', '=', 'placed')]),
+                'internship_completion_rate': (
+                    round(100 * Internship.search_count([('completed', '=', True)]) / total_internships)
+                    if total_internships else 0
+                ),
+                'internship_to_employment': Internship.search_count([('employment_offered', '=', True), ('offer_accepted', '=', True)]),
+            })
+
+            higher_ed_domain = [('employment_status', '=', 'higher_education')]
+            result['higher_education_breakdown'] = {
+                'masters': Alumni.search_count(higher_ed_domain + [('higher_education_degree', 'in', ('masters', 'ms', 'mphil'))]),
+                'phd': Alumni.search_count(higher_ed_domain + [('higher_education_degree', '=', 'phd')]),
+                'pakistan': Alumni.search_count(higher_ed_domain + [('higher_education_is_local', '=', 'local')]),
+                'overseas': Alumni.search_count(higher_ed_domain + [('higher_education_is_local', '=', 'international')]),
+                'scholarship': Alumni.search_count(higher_ed_domain + [('higher_education_funding', 'in', ('scholarship', 'sponsored'))]),
+                'self_funded': Alumni.search_count(higher_ed_domain + [('higher_education_funding', '=', 'self')]),
             }
 
             sessions = Session.search(session_domain, order='date desc', limit=5)

@@ -6,13 +6,32 @@
         <field name="arch" type="xml">
             <list editable="bottom">
                 <field name="name"/>
+                <field name="region"/>
+                <field name="country"/>
+                <field name="active"/>
             </list>
         </field>
     </record>
+    <record id="view_nspp_institute_search" model="ir.ui.view">
+        <field name="name">nspp.institute.search</field>
+        <field name="model">nspp.institute</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="country"/>
+                <filter string="Local (Pakistan)" name="filter_local" domain="[('region', '=', 'local')]"/>
+                <filter string="International" name="filter_international" domain="[('region', '=', 'international')]"/>
+                <separator/>
+                <filter string="Region" name="groupby_region" context="{'group_by': 'region'}"/>
+            </search>
+        </field>
+    </record>
     <record id="action_nspp_institute" model="ir.actions.act_window">
-        <field name="name">Institutes</field>
+        <field name="name">Universities / Institutes</field>
         <field name="res_model">nspp.institute</field>
         <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_nspp_institute_search"/>
+        <field name="context">{'search_default_groupby_region': 1}</field>
     </record>
 
     <record id="view_nspp_degree_type_list" model="ir.ui.view">
@@ -27,6 +46,21 @@
     <record id="action_nspp_degree_type" model="ir.actions.act_window">
         <field name="name">Degree Types</field>
         <field name="res_model">nspp.degree.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_nspp_district_list" model="ir.ui.view">
+        <field name="name">nspp.district.list</field>
+        <field name="model">nspp.district</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_nspp_district" model="ir.actions.act_window">
+        <field name="name">Districts</field>
+        <field name="res_model">nspp.district</field>
         <field name="view_mode">list</field>
     </record>
 </odoo>

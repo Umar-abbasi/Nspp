@@ -7,21 +7,27 @@
             <form string="Create Login">
                 <group>
                     <field name="role"/>
-                    <field name="name"/>
-                    <field name="login" invisible="role == 'faculty'"/>
                     <field name="student_id" invisible="role != 'student'"/>
+                    <field name="faculty_id" invisible="role != 'faculty'"/>
+                    <field name="employer_id" invisible="role != 'employer'"/>
+                    <field name="alumni_id" invisible="role != 'alumni'"/>
+                    <field name="name" help="Auto-filled from the selected profile; edit if it needs correcting."/>
+                    <field name="login" invisible="role == 'faculty'"
+                           help="Auto-filled from the selected profile's email if it has one."/>
+                    <field name="initial_password_hint" invisible="role not in ('student', 'faculty', 'alumni')"/>
                     <div class="alert alert-info" role="alert" invisible="role != 'student'">
                         The student's initial portal password will be set to their CNIC (recorded on their profile).
                         They will be prompted to change it after first login.
                     </div>
-                    <field name="faculty_id" invisible="role != 'faculty'"/>
                     <div class="alert alert-info" role="alert" invisible="role != 'faculty'">
                         The faculty member's login will be their Work Email and their initial portal password will
                         be their Employee Code (both recorded on their profile). They will be prompted to change
                         the password after first login.
                     </div>
-                    <field name="employer_id" invisible="role != 'employer'"/>
-                    <field name="alumni_id" invisible="role != 'alumni'"/>
+                    <div class="alert alert-info" role="alert" invisible="role != 'alumni'">
+                        The alumnus's initial portal password will be set to their NIMS Code (recorded on their profile).
+                        They will be prompted to change it after first login.
+                    </div>
                 </group>
                 <footer>
                     <button string="Create Login" type="object" name="action_confirm" class="btn-primary"/>

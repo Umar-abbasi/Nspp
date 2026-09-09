@@ -1,12 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- ==================== Current Students ==================== -->
+    <record id="view_nspp_placement_report_list" model="ir.ui.view">
+        <field name="name">nspp.placement.report.list</field>
+        <field name="model">nspp.student</field>
+        <field name="arch" type="xml">
+            <list string="Placement Report — Students">
+                <field name="name"/>
+                <field name="nims_code"/>
+                <field name="batch_id"/>
+                <field name="discipline_id"/>
+                <field name="advisor_id"/>
+                <field name="state"/>
+                <field name="is_placed" widget="boolean_toggle"/>
+                <field name="employment_status"/>
+                <field name="employer_id"/>
+            </list>
+        </field>
+    </record>
     <record id="view_nspp_placement_report_pivot" model="ir.ui.view">
         <field name="name">nspp.placement.report.pivot</field>
         <field name="model">nspp.student</field>
         <field name="arch" type="xml">
             <pivot string="Placement Report">
+                <field name="batch_id" type="row"/>
                 <field name="discipline_id" type="row"/>
                 <field name="employment_status" type="col"/>
+                <field name="is_placed" type="measure"/>
             </pivot>
         </field>
     </record>
@@ -15,15 +35,87 @@
         <field name="model">nspp.student</field>
         <field name="arch" type="xml">
             <graph string="Placement Report" type="bar" stacked="1">
-                <field name="discipline_id" type="row"/>
+                <field name="batch_id" type="row"/>
                 <field name="employment_status" type="col"/>
             </graph>
         </field>
     </record>
+    <record id="view_nspp_placement_report_search" model="ir.ui.view">
+        <field name="name">nspp.placement.report.search</field>
+        <field name="model">nspp.student</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="nims_code"/>
+                <field name="batch_id"/>
+                <field name="discipline_id"/>
+                <field name="advisor_id"/>
+                <filter string="Placed" name="filter_placed" domain="[('is_placed', '=', True)]"/>
+                <filter string="Unemployed" name="filter_unemployed" domain="[('is_placed', '=', False)]"/>
+                <separator/>
+                <filter string="Batch" name="groupby_batch" context="{'group_by': 'batch_id'}"/>
+                <filter string="Discipline" name="groupby_discipline" context="{'group_by': 'discipline_id'}"/>
+                <filter string="Employment Status" name="groupby_employment_status" context="{'group_by': 'employment_status'}"/>
+                <filter string="Advisor" name="groupby_advisor" context="{'group_by': 'advisor_id'}"/>
+            </search>
+        </field>
+    </record>
     <record id="action_nspp_placement_report" model="ir.actions.act_window">
-        <field name="name">Placement Report</field>
+        <field name="name">Placement Report — Students</field>
         <field name="res_model">nspp.student</field>
-        <field name="view_mode">pivot,graph</field>
-        <field name="domain">[('state', '=', 'alumni')]</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="view_nspp_placement_report_search"/>
+        <field name="context">{'search_default_groupby_batch': 1}</field>
+    </record>
+
+    <!-- ==================== Alumni (post-graduation outcomes) ==================== -->
+    <record id="view_nspp_alumni_outcomes_list" model="ir.ui.view">
+        <field name="name">nspp.alumni.outcomes.list</field>
+        <field name="model">nspp.alumni</field>
+        <field name="arch" type="xml">
+            <list string="Placement Report — Alumni">
+                <field name="name"/>
+                <field name="nims_code"/>
+                <field name="batch_id"/>
+                <field name="discipline_id"/>
+                <field name="is_placed" widget="boolean_toggle"/>
+                <field name="employment_status"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_nspp_alumni_outcomes_pivot" model="ir.ui.view">
+        <field name="name">nspp.alumni.outcomes.pivot</field>
+        <field name="model">nspp.alumni</field>
+        <field name="arch" type="xml">
+            <pivot string="Alumni Outcomes">
+                <field name="batch_id" type="row"/>
+                <field name="discipline_id" type="row"/>
+                <field name="employment_status" type="col"/>
+                <field name="is_placed" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_nspp_alumni_outcomes_search" model="ir.ui.view">
+        <field name="name">nspp.alumni.outcomes.search</field>
+        <field name="model">nspp.alumni</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="discipline_id"/>
+                <filter string="Placed" name="filter_placed" domain="[('is_placed', '=', True)]"/>
+                <filter string="Unemployed" name="filter_unemployed" domain="[('is_placed', '=', False)]"/>
+                <separator/>
+                <filter string="Batch" name="groupby_batch" context="{'group_by': 'batch_id'}"/>
+                <filter string="Employment Status" name="groupby_employment_status" context="{'group_by': 'employment_status'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_nspp_alumni_outcomes_report" model="ir.actions.act_window">
+        <field name="name">Placement Report — Alumni</field>
+        <field name="res_model">nspp.alumni</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_nspp_alumni_outcomes_search"/>
+        <field name="context">{'search_default_groupby_batch': 1}</field>
     </record>
 </odoo>

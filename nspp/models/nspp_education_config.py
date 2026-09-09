@@ -9,12 +9,29 @@ class NsppInstitute(models.Model):
     _order = 'name'
 
     name = fields.Char(required=True)
+    # Drives which list an institute shows up in on the student/alumni Higher Education
+    # field: Local (Pakistan) or International. NORIC maintains this list from
+    # Configuration > Institutes so both dropdowns stay populated without code changes.
+    region = fields.Selection([
+        ('local', 'Local (Pakistan)'),
+        ('international', 'International'),
+    ], string='Region', default='local', required=True)
+    country = fields.Char(string='Country', default='Pakistan')
     active = fields.Boolean(default=True)
 
 
 class NsppDegreeType(models.Model):
     _name = 'nspp.degree.type'
     _description = 'NSPP Degree Type'
+    _order = 'name'
+
+    name = fields.Char(required=True)
+    active = fields.Boolean(default=True)
+
+
+class NsppDistrict(models.Model):
+    _name = 'nspp.district'
+    _description = 'NSPP District of Domicile'
     _order = 'name'
 
     name = fields.Char(required=True)

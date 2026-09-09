@@ -143,11 +143,97 @@ function nsppInitTagInputs() {
     });
 }
 
+// Every sync() registered below, so a tab becoming visible (see the "shown.bs.tab"
+// listener at the bottom) can re-run them — a <select> that starts out inside a
+// display:none Bootstrap tab-pane (e.g. Employment Details living on a non-default
+// "Work Experience" tab) isn't reliably readable/paintable until its tab is shown, so
+// the very first sync() at page load can miss the saved value in some browsers.
+var _nsppResyncFns = [];
+
+// For any "<select class="nspp-employment-select">" (Employment Status), shows/hides the
+// sibling "<div class="nspp-employment-section" data-employment="a,b">" blocks within the
+// same form depending on the selected value — e.g. the Internship-only fields, or the
+// fields shared by Internship+Job.
+function nsppInitEmploymentToggle() {
+    document.querySelectorAll('.nspp-employment-select').forEach(function (select) {
+        var form = select.closest('form');
+        if (!form) {
+            return;
+        }
+        function sync() {
+            var value = select.value;
+            form.querySelectorAll('.nspp-employment-section').forEach(function (section) {
+                var allowed = (section.dataset.employment || '').split(',');
+                section.style.display = allowed.indexOf(value) !== -1 ? '' : 'none';
+            });
+        }
+        select.addEventListener('change', sync);
+        sync();
+        _nsppResyncFns.push(sync);
+    });
+}
+
+// For any "<select class="nspp-heduc-select">" (Higher Education Local/International):
+// - shows/hides sibling "<div class="nspp-heduc-section" data-heduc="local|international">" blocks
+// - filters the paired "<select class="nspp-heduc-institute-select">" (University, populated from
+//   NORIC-managed nspp.institute records tagged with a data-region on each <option>) down to
+//   only the options matching the selected region, resetting the value if it no longer matches.
+function nsppInitHigherEducationToggle() {
+    document.querySelectorAll('.nspp-heduc-select').forEach(function (select) {
+        var form = select.closest('form');
+        if (!form) {
+            return;
+        }
+        var instituteSelect = form.querySelector('.nspp-heduc-institute-select');
+        function sync() {
+            var value = select.value;
+            form.querySelectorAll('.nspp-heduc-section').forEach(function (section) {
+                section.style.display = section.dataset.heduc === value ? '' : 'none';
+            });
+            if (instituteSelect) {
+                var currentStillValid = false;
+                instituteSelect.querySelectorAll('option[value]').forEach(function (opt) {
+                    if (!opt.value) {
+                        return;
+                    }
+                    var matches = opt.dataset.region === value;
+                    opt.hidden = !matches;
+                    opt.disabled = !matches;
+                    if (matches && opt.selected) {
+                        currentStillValid = true;
+                    }
+                });
+                if (!currentStillValid) {
+                    instituteSelect.value = '';
+                }
+            }
+        }
+        select.addEventListener('change', sync);
+        sync();
+        _nsppResyncFns.push(sync);
+    });
+}
+
+// Bootstrap tabs render every pane into the DOM upfront but keep inactive ones
+// display:none — re-run every toggle's sync() the moment its tab becomes visible so a
+// saved Employment Status / Local-International value is reflected immediately instead
+// of only after the user re-touches the dropdown.
+function nsppInitTabResync() {
+    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (tabLink) {
+        tabLink.addEventListener('shown.bs.tab', function () {
+            _nsppResyncFns.forEach(function (fn) { fn(); });
+        });
+    });
+}
+
 function nsppPortalInit() {
     nsppInitSidebarToggle();
     nsppInitRichText();
     nsppInitCurrentToggles();
     nsppInitTagInputs();
+    nsppInitEmploymentToggle();
+    nsppInitHigherEducationToggle();
+    nsppInitTabResync();
 }
 
 if (document.readyState === 'loading') {

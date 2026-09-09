@@ -46,7 +46,8 @@ $nspp-ease: cubic-bezier(.4, 0, .2, 1);
 .nspp-dash {
     padding: 26px 30px 44px;
     background: $nspp-bg;
-    min-height: 100%;
+    height: 100%;
+    overflow-y: auto;
     color: $nspp-body;
 
     &__header {
@@ -296,9 +297,11 @@ $nspp-ease: cubic-bezier(.4, 0, .2, 1);
         border-radius: $nspp-pill;
         transition: width .6s $nspp-ease;
 
-        &--green { background: linear-gradient(90deg, #34d399, #10b981); }
-        &--blue  { background: linear-gradient(90deg, #4facfe, #4f8cfe); }
-        &--gray  { background: linear-gradient(90deg, #cbd2e0, #9ca3af); }
+        &--green  { background: linear-gradient(90deg, #34d399, #10b981); }
+        &--blue   { background: linear-gradient(90deg, #4facfe, #4f8cfe); }
+        &--gray   { background: linear-gradient(90deg, #cbd2e0, #9ca3af); }
+        &--purple { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+        &--amber  { background: linear-gradient(90deg, #fcd34d, #f59e0b); }
     }
 
     &__value {
@@ -514,9 +517,11 @@ $nspp-ease: cubic-bezier(.4, 0, .2, 1);
     background: $nspp-line-soft;
     color: $nspp-body;
 
-    &--employed      { background: #dcfce7; color: #15803d; }
-    &--self_employed { background: #dbeafe; color: #1d4ed8; }
-    &--unemployed    { background: #f3f4f6; color: #6b7280; }
+    &--job              { background: #dcfce7; color: #15803d; }
+    &--internship       { background: #dbeafe; color: #1d4ed8; }
+    &--self_business    { background: #ede9fe; color: #6d28d9; }
+    &--higher_education { background: #fef3c7; color: #b45309; }
+    &--unemployed       { background: #f3f4f6; color: #6b7280; }
 }
 
 .nspp-empty {

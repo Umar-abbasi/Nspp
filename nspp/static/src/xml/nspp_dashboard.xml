@@ -91,6 +91,46 @@
                                 <div class="nspp-kpi__label">Placement Rate</div>
                             </div>
                         </div>
+                        <div class="nspp-kpi nspp-kpi--amber" t-on-click="() => this.openModel('nspp.internship', 'Seeking Placement', [['placement_status','=','seeking']])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-search"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.internships_seeking"/></div>
+                                <div class="nspp-kpi__label">Seeking Internship</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--teal" t-on-click="() => this.openModel('nspp.internship', 'Placed', [['placement_status','=','placed']])">
+                            <div class="nspp-kpi__icon"><i class="fa fa-handshake-o"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.internships_placed"/></div>
+                                <div class="nspp-kpi__label">Internships Placed</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--green">
+                            <div class="nspp-kpi__icon"><i class="fa fa-check-circle"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.internship_completion_rate"/>%</div>
+                                <div class="nspp-kpi__label">Internship Completion</div>
+                            </div>
+                        </div>
+                        <div class="nspp-kpi nspp-kpi--purple">
+                            <div class="nspp-kpi__icon"><i class="fa fa-arrow-circle-right"/></div>
+                            <div class="nspp-kpi__body">
+                                <div class="nspp-kpi__value"><t t-esc="d.kpis.internship_to_employment"/></div>
+                                <div class="nspp-kpi__label">Internship → Employment</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nspp-card mb-3" t-if="d.higher_education_breakdown">
+                        <div class="nspp-card__title"><i class="fa fa-mortar-board"/> Higher Education Breakdown</div>
+                        <div class="row text-center">
+                            <div class="col"><div class="nspp-kpi__value"><t t-esc="d.higher_education_breakdown.masters"/></div><div class="nspp-kpi__label">Masters/MS/MPhil</div></div>
+                            <div class="col"><div class="nspp-kpi__value"><t t-esc="d.higher_education_breakdown.phd"/></div><div class="nspp-kpi__label">PhD</div></div>
+                            <div class="col"><div class="nspp-kpi__value"><t t-esc="d.higher_education_breakdown.pakistan"/></div><div class="nspp-kpi__label">Pakistan</div></div>
+                            <div class="col"><div class="nspp-kpi__value"><t t-esc="d.higher_education_breakdown.overseas"/></div><div class="nspp-kpi__label">Overseas</div></div>
+                            <div class="col"><div class="nspp-kpi__value"><t t-esc="d.higher_education_breakdown.scholarship"/></div><div class="nspp-kpi__label">Scholarship/Sponsored</div></div>
+                            <div class="col"><div class="nspp-kpi__value"><t t-esc="d.higher_education_breakdown.self_funded"/></div><div class="nspp-kpi__label">Self-Funded</div></div>
+                        </div>
                     </div>
 
                     <div class="nspp-dash__grid">
@@ -98,20 +138,36 @@
                             <div class="nspp-card__title"><i class="fa fa-briefcase"/> Employment Status</div>
                             <div class="nspp-bars">
                                 <div class="nspp-bar-row">
-                                    <span class="nspp-bar-row__label">Employed</span>
+                                    <span class="nspp-bar-row__label">Job</span>
                                     <div class="nspp-bar-row__track">
                                         <div class="nspp-bar-row__fill nspp-bar-row__fill--green"
-                                             t-attf-style="width: {{ pct(d.employment_status.employed, d.max_status) }}%"/>
+                                             t-attf-style="width: {{ pct(d.employment_status.job, d.max_status) }}%"/>
                                     </div>
-                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.employed"/></span>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.job"/></span>
                                 </div>
                                 <div class="nspp-bar-row">
-                                    <span class="nspp-bar-row__label">Self Employed</span>
+                                    <span class="nspp-bar-row__label">Internship</span>
                                     <div class="nspp-bar-row__track">
                                         <div class="nspp-bar-row__fill nspp-bar-row__fill--blue"
-                                             t-attf-style="width: {{ pct(d.employment_status.self_employed, d.max_status) }}%"/>
+                                             t-attf-style="width: {{ pct(d.employment_status.internship, d.max_status) }}%"/>
                                     </div>
-                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.self_employed"/></span>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.internship"/></span>
+                                </div>
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Self Business</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--purple"
+                                             t-attf-style="width: {{ pct(d.employment_status.self_business, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.self_business"/></span>
+                                </div>
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Higher Education</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--amber"
+                                             t-attf-style="width: {{ pct(d.employment_status.higher_education, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.higher_education"/></span>
                                 </div>
                                 <div class="nspp-bar-row">
                                     <span class="nspp-bar-row__label">Unemployed</span>
@@ -392,20 +448,36 @@
                             <div class="nspp-card__title"><i class="fa fa-briefcase"/> Employment Status</div>
                             <div class="nspp-bars">
                                 <div class="nspp-bar-row">
-                                    <span class="nspp-bar-row__label">Employed</span>
+                                    <span class="nspp-bar-row__label">Job</span>
                                     <div class="nspp-bar-row__track">
                                         <div class="nspp-bar-row__fill nspp-bar-row__fill--green"
-                                             t-attf-style="width: {{ pct(d.employment_status.employed, d.max_status) }}%"/>
+                                             t-attf-style="width: {{ pct(d.employment_status.job, d.max_status) }}%"/>
                                     </div>
-                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.employed"/></span>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.job"/></span>
                                 </div>
                                 <div class="nspp-bar-row">
-                                    <span class="nspp-bar-row__label">Self Employed</span>
+                                    <span class="nspp-bar-row__label">Internship</span>
                                     <div class="nspp-bar-row__track">
                                         <div class="nspp-bar-row__fill nspp-bar-row__fill--blue"
-                                             t-attf-style="width: {{ pct(d.employment_status.self_employed, d.max_status) }}%"/>
+                                             t-attf-style="width: {{ pct(d.employment_status.internship, d.max_status) }}%"/>
                                     </div>
-                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.self_employed"/></span>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.internship"/></span>
+                                </div>
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Self Business</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--purple"
+                                             t-attf-style="width: {{ pct(d.employment_status.self_business, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.self_business"/></span>
+                                </div>
+                                <div class="nspp-bar-row">
+                                    <span class="nspp-bar-row__label">Higher Education</span>
+                                    <div class="nspp-bar-row__track">
+                                        <div class="nspp-bar-row__fill nspp-bar-row__fill--amber"
+                                             t-attf-style="width: {{ pct(d.employment_status.higher_education, d.max_status) }}%"/>
+                                    </div>
+                                    <span class="nspp-bar-row__value"><t t-esc="d.employment_status.higher_education"/></span>
                                 </div>
                                 <div class="nspp-bar-row">
                                     <span class="nspp-bar-row__label">Unemployed</span>

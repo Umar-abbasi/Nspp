@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+    <t t-name="main_menu.MainMenu">
+        <div class="background" t-att-style="'background: conic-gradient(from ' + cornerAngle + ', #71639e, #8274AF)'"/>
+        <div class="main-menu" t-on-keydown="_onKeydown">
+            <div class="search-container" t-if="state.isSearching">
+                <input type="text" 
+                    class="search-input" 
+                    t-att-value="state.query"
+                    t-on-input="_onSearchInput"
+                    t-ref="searchInput"
+                    placeholder="Search menus..."/>
+                
+                <div class="results-container" t-if="state.results.length > 0">
+                    <div t-foreach="state.results" t-as="result" t-key="result.id"
+                         t-att-class="{'result-item': true, 'selected': state.selectedIndex === result_index}"
+                         t-on-click="() => this.onClickModule(result)">
+                        <div class="result-icon">
+                            <img t-if="result.webIconData" t-att-src="result.webIconData"/>
+                            <i t-else="" class="fa fa-folder-open-o"/>
+                        </div>
+                        <div class="result-info">
+                            <div class="result-name" t-esc="result.name"/>
+                            <div class="result-path" t-esc="result.path"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="widgets" t-if="showWidgets and !state.isSearching">
+                <WidgetHour
+                    userIsAdmin="userIsAdmin"
+                    announcement="announcement"/>
+                <WidgetAnnouncement
+                    userIsAdmin="userIsAdmin"
+                    announcement="announcement"/>
+            </div>
+            
+            <div class="apps-container" t-if="!state.isSearching">
+                <t t-foreach="apps" t-as="app" t-key="app.id">
+                    <a t-on-click="() => this.onClickModule(app)">
+                        <img t-if="app.webIcon" class="module-icon" t-attf-src="{{app.webIconData}}"/>
+                        <img t-if="!app.webIcon" class="module-icon" src="/main_menu/static/src/img/default_icon.png"/>
+                        <p t-esc="app.name" class="text-white fs-5 text-truncate"/>
+                     </a>
+                </t>
+             </div>
+        </div>
+    </t>
+</templates>
